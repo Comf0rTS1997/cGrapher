@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Canvas.CanvasView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:canvas="using:CGrapher.App.Canvas"
+    xmlns:win2d="using:Microsoft.Graphics.Canvas.UI.Xaml">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Canvas/CanvasResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <!--  The host takes pointer input and owns the cursor; the Win2D surface inside it takes keyboard focus.  -->
+        <canvas:CanvasSurfaceHost
+            x:Name="SurfaceHost"
+            AllowDrop="True"
+            Background="Transparent"
+            ContextRequested="OnSurfaceContextRequested"
+            DragEnter="OnSurfaceDragEnter"
+            DragLeave="OnSurfaceDragLeave"
+            DragOver="OnSurfaceDragOver"
+            Drop="OnSurfaceDrop"
+            PointerCanceled="OnSurfacePointerCanceled"
+            PointerCaptureLost="OnSurfacePointerCanceled"
+            PointerExited="OnSurfacePointerExited"
+            PointerMoved="OnSurfacePointerMoved"
+            PointerPressed="OnSurfacePointerPressed"
+            PointerReleased="OnSurfacePointerReleased"
+            PointerWheelChanged="OnSurfacePointerWheelChanged"
+            SizeChanged="OnSurfaceSizeChanged">
+            <FlyoutBase.AttachedFlyout>
+                <Flyout
+                    x:Name="ShapePickerFlyout"
+                    Closed="OnShapePickerFlyoutClosed"
+                    FlyoutPresenterStyle="{StaticResource CanvasPickerPresenterStyle}"
+                    Opened="OnShapePickerFlyoutOpened"
+                    Opening="OnShapePickerFlyoutOpening"
+                    Placement="BottomEdgeAlignedLeft">
+                    <canvas:CanvasShapePicker x:Name="ShapePicker" />
+                </Flyout>
+            </FlyoutBase.AttachedFlyout>
+            <win2d:CanvasControl
+                x:Name="Surface"
+                x:Uid="CanvasViewSurface"
+                IsTabStop="True"
+                KeyDown="OnSurfaceKeyDown"
+                KeyUp="OnSurfaceKeyUp"
+                LostFocus="OnSurfaceLostFocus"
+                UseSystemFocusVisuals="False" />
+        </canvas:CanvasSurfaceHost>
+
+        <!--  In-place label editor, positioned and scaled over the label it edits.  -->
+        <Canvas>
+            <Grid x:Name="EditorFrame" Visibility="Collapsed">
+                <Grid.RenderTransform>
+                    <CompositeTransform x:Name="EditorTransform" />
+                </Grid.RenderTransform>
+                <TextBox x:Name="EditorBox" Style="{StaticResource CanvasLabelEditorShapeStyle}" />
+            </Grid>
+        </Canvas>
+
+        <canvas:CanvasToolbox
+            x:Name="Toolbox"
+            Margin="{StaticResource CgCanvasOverlayMargin}"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Center" />
+        <canvas:CanvasMinimap
+            x:Name="Minimap"
+            Margin="{StaticResource CgCanvasOverlayMargin}"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            DragRequested="OnMinimapDragRequested"
+            JumpRequested="OnMinimapJumpRequested" />
+    </Grid>
+</UserControl>

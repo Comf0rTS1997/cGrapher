@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Shell.ShellCommandBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel
+            VerticalAlignment="Center"
+            Orientation="Horizontal"
+            Spacing="{StaticResource CgCommandBarSpacing}">
+            <StackPanel.Resources>
+                <Style BasedOn="{StaticResource ShellCommandIconStyle}" TargetType="FontIcon" />
+            </StackPanel.Resources>
+
+            <Button
+                x:Name="AppMenuButton"
+                x:Uid="ShellMenuButton"
+                Style="{StaticResource ShellCommandButtonStyle}">
+                <FontIcon Glyph="{StaticResource CgShellGlyphMenu}" />
+                <Button.Flyout>
+                    <MenuFlyout x:Name="AppMenu" Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem x:Uid="ShellMenuNew" Command="{x:Bind ViewModel.NewCommand}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="{StaticResource CgShellGlyphNew}" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem x:Uid="ShellMenuOpen" Command="{x:Bind ViewModel.OpenCommand}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="{StaticResource CgShellGlyphOpen}" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem x:Uid="ShellMenuSave" Command="{x:Bind ViewModel.SaveCommand}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="{StaticResource CgShellGlyphSave}" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem x:Uid="ShellMenuSaveAs" Command="{x:Bind ViewModel.SaveAsCommand}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="{StaticResource CgShellGlyphSaveAs}" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Uid="ShellMenuExport" Command="{x:Bind ViewModel.ExportCommand}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="{StaticResource CgShellGlyphExport}" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Uid="ShellMenuSettings" Command="{x:Bind ViewModel.SettingsCommand}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="{StaticResource CgShellGlyphSettings}" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem x:Uid="ShellMenuAbout" Command="{x:Bind ViewModel.AboutCommand}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="{StaticResource CgShellGlyphAbout}" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Uid="ShellMenuExit" Command="{x:Bind ViewModel.ExitCommand}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="{StaticResource CgShellGlyphExit}" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+
+            <Rectangle Style="{StaticResource ShellCommandSeparatorStyle}" />
+
+            <Button
+                x:Uid="ShellUndoButton"
+                Command="{x:Bind ViewModel.UndoCommand}"
+                Style="{StaticResource ShellCommandButtonStyle}">
+                <FontIcon Glyph="{StaticResource CgShellGlyphUndo}" />
+            </Button>
+            <Button
+                x:Uid="ShellRedoButton"
+                Command="{x:Bind ViewModel.RedoCommand}"
+                Style="{StaticResource ShellCommandButtonStyle}">
+                <FontIcon Glyph="{StaticResource CgShellGlyphRedo}" />
+            </Button>
+
+            <Rectangle Style="{StaticResource ShellCommandSeparatorStyle}" />
+
+            <Button
+                x:Uid="ShellCutButton"
+                Command="{x:Bind ViewModel.CutCommand}"
+                Style="{StaticResource ShellCommandButtonStyle}">
+                <FontIcon Glyph="{StaticResource CgShellGlyphCut}" />
+            </Button>
+            <Button
+                x:Uid="ShellCopyButton"
+                Command="{x:Bind ViewModel.CopyCommand}"
+                Style="{StaticResource ShellCommandButtonStyle}">
+                <FontIcon Glyph="{StaticResource CgShellGlyphCopy}" />
+            </Button>
+            <Button
+                x:Uid="ShellPasteButton"
+                Command="{x:Bind ViewModel.PasteCommand}"
+                Style="{StaticResource ShellCommandButtonStyle}">
+                <FontIcon Glyph="{StaticResource CgShellGlyphPaste}" />
+            </Button>
+            <Button
+                x:Uid="ShellDuplicateButton"
+                Command="{x:Bind ViewModel.DuplicateCommand}"
+                Style="{StaticResource ShellCommandButtonStyle}">
+                <FontIcon Glyph="{StaticResource CgShellGlyphDuplicate}" />
+            </Button>
+            <Button
+                x:Uid="ShellDeleteButton"
+                Command="{x:Bind ViewModel.DeleteCommand}"
+                Style="{StaticResource ShellCommandButtonStyle}">
+                <FontIcon Glyph="{StaticResource CgShellGlyphDelete}" />
+            </Button>
+        </StackPanel>
+
+        <ToggleButton
+            x:Uid="ShellPropertiesButton"
+            Grid.Column="1"
+            IsChecked="{x:Bind ViewModel.IsPaneVisible, Mode=TwoWay}"
+            Style="{StaticResource ShellCommandToggleButtonStyle}">
+            <FontIcon Glyph="{StaticResource CgShellGlyphProperties}" Style="{StaticResource ShellCommandIconStyle}" />
+        </ToggleButton>
+    </Grid>
+</UserControl>

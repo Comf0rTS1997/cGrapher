@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Canvas.CanvasShapePicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:canvas="using:CGrapher.App.Canvas"
+    xmlns:common="using:CGrapher.App.Common"
+    xmlns:shell="using:CGrapher.App.Shell">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Canvas/CanvasResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock x:Uid="CanvasPickerTitle" Style="{StaticResource CanvasPickerTitleStyle}" />
+        <ItemsRepeater Margin="{StaticResource CanvasPickerGridMargin}" ItemsSource="{x:Bind ViewModel.Shapes}">
+            <ItemsRepeater.Layout>
+                <UniformGridLayout
+                    MaximumRowsOrColumns="{StaticResource CanvasPickerColumns}"
+                    MinColumnSpacing="{StaticResource CanvasPickerGridSpacing}"
+                    MinItemHeight="{StaticResource CanvasPickerButtonSize}"
+                    MinItemWidth="{StaticResource CanvasPickerButtonSize}"
+                    MinRowSpacing="{StaticResource CanvasPickerGridSpacing}" />
+            </ItemsRepeater.Layout>
+            <ItemsRepeater.ItemTemplate>
+                <DataTemplate x:DataType="canvas:CanvasShapePickerItem">
+                    <Button
+                        shell:ShellToolTip.Shortcut="{x:Bind Shortcut}"
+                        shell:ShellToolTip.Text="{x:Bind Name}"
+                        Command="{x:Bind Choose}"
+                        Style="{StaticResource CanvasPickerShapeButtonStyle}">
+                        <common:StrokeIcon Data="{x:Bind Icon}" Style="{StaticResource CanvasToolIconStyle}" />
+                    </Button>
+                </DataTemplate>
+            </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+        <Rectangle Style="{StaticResource CanvasPickerSeparatorStyle}" />
+        <Button Command="{x:Bind ViewModel.NoShapeCommand}" Style="{StaticResource CanvasPickerItemButtonStyle}">
+            <Grid ColumnSpacing="{StaticResource CanvasMenuItemSpacing}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <common:StrokeIcon Data="{StaticResource CgIconNone}" Style="{StaticResource CanvasMenuIconStyle}" />
+                <TextBlock
+                    x:Uid="CanvasPickerNoShape"
+                    Grid.Column="1"
+                    VerticalAlignment="Center" />
+                <TextBlock
+                    x:Uid="CanvasPickerNoShapeShortcut"
+                    Grid.Column="2"
+                    Style="{StaticResource CanvasMenuAcceleratorStyle}" />
+            </Grid>
+        </Button>
+    </StackPanel>
+</UserControl>

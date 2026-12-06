@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CGrapher.Core\CGrapher.Core.csproj" />
+  </ItemGroup>
+
+  <!-- The app is a WinUI executable, so its platform-independent classes are compiled in here instead of referenced. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\CGrapher.App\Canvas\CanvasPointerTime.cs" Link="Linked\CanvasPointerTime.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\AppInputMode.cs" Link="Linked\AppInputMode.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\AppInputTrace.cs" Link="Linked\AppInputTrace.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\AppInputTraceFile.cs" Link="Linked\AppInputTraceFile.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\AppNotification.cs" Link="Linked\AppNotification.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\AppNotificationService.cs" Link="Linked\AppNotificationService.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\AppNotificationSeverity.cs" Link="Linked\AppNotificationSeverity.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\CrashLog.cs" Link="Linked\CrashLog.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\CrashLogFile.cs" Link="Linked\CrashLogFile.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Export\ExportActivity.cs" Link="Linked\ExportActivity.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Export\ExportBezierCurves.cs" Link="Linked\ExportBezierCurves.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Export\ExportFileNames.cs" Link="Linked\ExportFileNames.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Export\ExportPreferences.cs" Link="Linked\ExportPreferences.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Export\ExportTempFile.cs" Link="Linked\ExportTempFile.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Shell\ShellFileDialogCloudFolders.cs" Link="Linked\ShellFileDialogCloudFolders.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Shell\ShellFileDialogFilter.cs" Link="Linked\ShellFileDialogFilter.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsDto.cs" Link="Linked\ShellSettingsDto.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsFile.cs" Link="Linked\ShellSettingsFile.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsJsonContext.cs" Link="Linked\ShellSettingsJsonContext.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsStore.cs" Link="Linked\ShellSettingsStore.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

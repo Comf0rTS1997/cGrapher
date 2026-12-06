@@ -1,0 +1,25 @@
+# Build output
+[Bb]in/
+bin-*/
+[Oo]bj/
+[Oo]ut/
+artifacts/
+
+# Isolated browser profile created by art/work/render.ps1
+art/work/edge-profile/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Test results
+[Tt]est[Rr]esults/
+*.trx
+coverage*.json
+coverage*.xml
+
+# Icon export set is a deliverable
+!art/out/

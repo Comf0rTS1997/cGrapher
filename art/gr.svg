@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- cGrapher — green flowchart nodes wired together on a dotted canvas -->
+  <defs>
+    <linearGradient id="gr-paper" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9EDF3"/>
+    </linearGradient>
+    <linearGradient id="gr-green" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#5CD67E"/>
+      <stop offset="1" stop-color="#138A45"/>
+    </linearGradient>
+    <linearGradient id="gr-wire" gradientUnits="userSpaceOnUse" x1="144" y1="81" x2="167.1" y2="164">
+      <stop offset="0" stop-color="#5CD67E"/>
+      <stop offset="1" stop-color="#138A45"/>
+    </linearGradient>
+    <filter id="gr-shBase" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="k"/><feOffset in="k" dy="4" result="ko"/>
+      <feComponentTransfer in="ko" result="ks"><feFuncA type="linear" slope="0.20"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1" result="a"/><feOffset in="a" dy="1" result="ao"/>
+      <feComponentTransfer in="ao" result="as"><feFuncA type="linear" slope="0.14"/></feComponentTransfer>
+      <feMerge><feMergeNode in="ks"/><feMergeNode in="as"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="gr-shHero" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="k"/><feOffset in="k" dy="6" result="ko"/>
+      <feComponentTransfer in="ko" result="ks"><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="a"/><feOffset in="a" dy="1" result="ao"/>
+      <feComponentTransfer in="ao" result="as"><feFuncA type="linear" slope="0.18"/></feComponentTransfer>
+      <feMerge><feMergeNode in="ks"/><feMergeNode in="as"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#gr-shBase)">
+    <rect x="24" y="24" width="136" height="192" rx="24" fill="url(#gr-paper)" stroke="#0B2140" stroke-opacity="0.16" stroke-width="2.5"/>
+    <g fill="#C7D0DC">
+      <circle cx="50" cy="50" r="5"/>
+      <circle cx="78" cy="50" r="5"/>
+      <circle cx="106" cy="50" r="5"/>
+      <circle cx="134" cy="50" r="5"/>
+      <circle cx="50" cy="78" r="5"/>
+      <circle cx="50" cy="106" r="5"/>
+      <circle cx="50" cy="134" r="5"/>
+      <circle cx="78" cy="134" r="5"/>
+      <circle cx="106" cy="134" r="5"/>
+      <circle cx="134" cy="134" r="5"/>
+      <circle cx="50" cy="162" r="5"/>
+      <circle cx="78" cy="162" r="5"/>
+      <circle cx="106" cy="162" r="5"/>
+      <circle cx="134" cy="162" r="5"/>
+      <circle cx="50" cy="190" r="5"/>
+      <circle cx="78" cy="190" r="5"/>
+      <circle cx="106" cy="190" r="5"/>
+    </g>
+  </g>
+  <g filter="url(#gr-shHero)">
+    <path d="M126,92H190V144" fill="none" stroke="url(#gr-wire)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M176,142H204L190,158Z" fill="url(#gr-wire)" stroke="url(#gr-wire)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="68" y="65" width="76" height="54" rx="18" fill="url(#gr-green)"/>
+    <rect x="145" y="176" width="90" height="54" rx="18" fill="url(#gr-green)"/>
+  </g>
+</svg>

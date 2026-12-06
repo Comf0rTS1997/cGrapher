@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Properties.PropertiesCanvasView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:CGrapher.App.Common"
+    xmlns:local="using:CGrapher.App.Properties"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Properties/PropertiesResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <local:PropertiesHeader x:Uid="PropertiesCanvasHeader" Subtitle="{x:Bind ViewModel.Subtitle, Mode=OneWay}">
+            <local:PropertiesHeader.Icon>
+                <common:StrokeIcon
+                    Width="{StaticResource CgLargeIconSize}"
+                    Height="{StaticResource CgLargeIconSize}"
+                    Data="{StaticResource CgIconCanvas}" />
+            </local:PropertiesHeader.Icon>
+        </local:PropertiesHeader>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <TextBlock x:Uid="PropertiesCanvasHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <StackPanel Style="{StaticResource CgPropertiesSettingsStyle}">
+                <toolkit:SettingsCard
+                    x:Uid="PropertiesCanvasDotsCard"
+                    Style="{StaticResource CgPropertiesSettingsCardStyle}">
+                    <ToggleSwitch
+                        x:Uid="PropertiesCanvasDotsSwitch"
+                        IsOn="{x:Bind ViewModel.ShowCanvasDots, Mode=TwoWay}"
+                        Style="{StaticResource CgPropertiesToggleSwitchStyle}" />
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard
+                    x:Uid="PropertiesSnapCard"
+                    Style="{StaticResource CgPropertiesSettingsCardStyle}">
+                    <ToggleSwitch
+                        x:Uid="PropertiesSnapSwitch"
+                        IsOn="{x:Bind ViewModel.SnapToGrid, Mode=TwoWay}"
+                        Style="{StaticResource CgPropertiesToggleSwitchStyle}" />
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard
+                    x:Uid="PropertiesGuidesCard"
+                    Style="{StaticResource CgPropertiesSettingsCardStyle}">
+                    <ToggleSwitch
+                        x:Uid="PropertiesGuidesSwitch"
+                        IsOn="{x:Bind ViewModel.SmartGuides, Mode=TwoWay}"
+                        Style="{StaticResource CgPropertiesToggleSwitchStyle}" />
+                </toolkit:SettingsCard>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <TextBlock x:Uid="PropertiesNewWiresHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <toolkit:Segmented
+                x:Uid="PropertiesNewWiresBox"
+                SelectedIndex="{x:Bind ViewModel.DefaultRoutingIndex, Mode=TwoWay}"
+                Style="{StaticResource CgPropertiesSegmentedStyle}">
+                <toolkit:SegmentedItem x:Uid="PropertiesRoutingElbow" />
+                <toolkit:SegmentedItem x:Uid="PropertiesRoutingCurved" />
+                <toolkit:SegmentedItem x:Uid="PropertiesRoutingStraight" />
+            </toolkit:Segmented>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

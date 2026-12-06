@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="CGrapher.App.Shell.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:CGrapher.App.Common">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="{StaticResource CgTitleBarRowHeight}" />
+            <RowDefinition Height="{StaticResource CgCommandBarRowHeight}" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="{StaticResource CgStatusBarRowHeight}" />
+        </Grid.RowDefinitions>
+
+        <Grid
+            x:Name="AppTitleBar"
+            Padding="{StaticResource CgTitleBarPadding}"
+            ColumnSpacing="{StaticResource CgTitleBarSpacing}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="CaptionButtonsColumn" Width="0" />
+            </Grid.ColumnDefinitions>
+            <Image
+                x:Name="TitleBarIcon"
+                Width="{StaticResource CgTitleBarIconSize}"
+                Height="{StaticResource CgTitleBarIconSize}"
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                Source="ms-appx:///Assets/AppIcon32.png" />
+            <TextBlock
+                x:Name="AppTitleText"
+                x:Uid="ShellAppName"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionTextBlockStyle}" />
+            <TextBlock
+                x:Name="DocumentNameText"
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind ViewModel.DocumentTitle, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="NoWrap" />
+        </Grid>
+
+        <Border
+            x:Name="CommandBarHost"
+            Grid.Row="1"
+            Padding="{StaticResource CgCommandBarPadding}" />
+
+        <Grid Grid.Row="2" Padding="{StaticResource CgShellContentPadding}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border
+                x:Name="CanvasHost"
+                common:RoundedCornerClip.IsEnabled="True"
+                Background="{ThemeResource CgCanvasBackgroundBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="{StaticResource CgCardBorderThickness}"
+                CornerRadius="{StaticResource OverlayCornerRadius}" />
+
+            <!--  The shared notification bar floats over the canvas, inside its border; it takes no input where it shows nothing.  -->
+            <Border x:Name="NotificationHost" Padding="{StaticResource CgCardBorderThickness}" />
+
+            <!--  The slot carries the gap and clips the pane, so both collapse together when the pane hides.  -->
+            <Grid
+                x:Name="PaneSlot"
+                Grid.Column="1"
+                common:RoundedCornerClip.IsEnabled="True">
+                <Border
+                    x:Name="PaneHost"
+                    Width="{StaticResource CgPropertiesPaneWidth}"
+                    Margin="{StaticResource CgPaneGapMargin}"
+                    HorizontalAlignment="Left"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="{StaticResource CgCardBorderThickness}"
+                    CornerRadius="{StaticResource OverlayCornerRadius}" />
+            </Grid>
+        </Grid>
+
+        <Border
+            x:Name="StatusBarHost"
+            Grid.Row="3"
+            Padding="{StaticResource CgStatusBarPadding}" />
+    </Grid>
+</Window>

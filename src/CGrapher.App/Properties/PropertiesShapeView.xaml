@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Properties.PropertiesShapeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:CGrapher.App.Common"
+    xmlns:local="using:CGrapher.App.Properties"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Properties/PropertiesResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <local:PropertiesHeader Subtitle="{x:Bind ViewModel.Subtitle, Mode=OneWay}" Title="{x:Bind ViewModel.Title, Mode=OneWay}">
+            <local:PropertiesHeader.Icon>
+                <common:StrokeIcon
+                    Width="{StaticResource CgLargeIconSize}"
+                    Height="{StaticResource CgLargeIconSize}"
+                    Data="{x:Bind local:PropertiesIcons.ForKind(ViewModel.Kind), Mode=OneWay}" />
+            </local:PropertiesHeader.Icon>
+        </local:PropertiesHeader>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <TextBlock x:Uid="PropertiesTextHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <StackPanel Style="{StaticResource CgPropertiesFieldStyle}">
+                <TextBlock x:Uid="PropertiesLabelField" Style="{StaticResource CgPropertiesFieldLabelStyle}" />
+                <TextBox
+                    x:Uid="PropertiesShapeLabelBox"
+                    MinHeight="{StaticResource CgPropertiesLabelMinHeight}"
+                    AcceptsReturn="True"
+                    LostFocus="{x:Bind ViewModel.Label.EndEdit}"
+                    Style="{StaticResource CgLocalTextBoxStyle}"
+                    Text="{x:Bind ViewModel.Label.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+            <local:PropertiesTextStyleView TextStyle="{x:Bind ViewModel.TextStyle, Mode=OneWay}" />
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <TextBlock x:Uid="PropertiesShapeHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <ComboBox
+                x:Uid="PropertiesShapeKindBox"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{x:Bind ViewModel.KindNames, Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.KindIndex, Mode=TwoWay}" />
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}" Visibility="{x:Bind ViewModel.IsFillVisible, Mode=OneWay}">
+            <TextBlock x:Uid="PropertiesFillColorHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <local:PropertiesSwatches Row="{x:Bind ViewModel.FillColors, Mode=OneWay}" />
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <TextBlock x:Uid="PropertiesImageHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <InfoBar
+                x:Uid="PropertiesImageErrorBar"
+                Closed="{x:Bind ViewModel.DismissImageError}"
+                IsOpen="{x:Bind ViewModel.HasImageError, Mode=OneWay}"
+                Message="{x:Bind ViewModel.ImageError, Mode=OneWay}"
+                Severity="Error" />
+            <StackPanel Visibility="{x:Bind ViewModel.HasNoImage, Mode=OneWay}">
+                <Button Click="OnAddImageClick" Style="{StaticResource CgPropertiesWideButtonStyle}">
+                    <StackPanel Style="{StaticResource CgPropertiesButtonContentStyle}">
+                        <common:StrokeIcon Data="{StaticResource CgIconImage}" />
+                        <TextBlock x:Uid="PropertiesAddImageText" />
+                    </StackPanel>
+                </Button>
+                <TextBlock x:Uid="PropertiesImageDropNote" Style="{StaticResource CgPropertiesNoteStyle}" />
+            </StackPanel>
+            <StackPanel Style="{StaticResource CgPropertiesRowsStyle}" Visibility="{x:Bind ViewModel.HasImage, Mode=OneWay}">
+                <Grid ColumnSpacing="{StaticResource CgPropertiesImageCardSpacing}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border
+                        Width="{StaticResource CgPropertiesThumbnailSize}"
+                        Height="{StaticResource CgPropertiesThumbnailSize}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="{StaticResource CgCardBorderThickness}"
+                        CornerRadius="{StaticResource CgPropertiesThumbnailCornerRadius}">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{x:Bind local:PropertiesImageSources.FromImage(ViewModel.Image), Mode=OneWay}" Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                    <toolkit:Segmented
+                        x:Uid="PropertiesImageModeBox"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        SelectedIndex="{x:Bind ViewModel.ImageModeIndex, Mode=TwoWay}"
+                        Style="{StaticResource CgPropertiesSegmentedStyle}">
+                        <toolkit:SegmentedItem x:Uid="PropertiesImageModeIcon" />
+                        <toolkit:SegmentedItem x:Uid="PropertiesImageModeFill" />
+                    </toolkit:Segmented>
+                </Grid>
+                <Grid Style="{StaticResource CgPropertiesTwoColumnGridStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Click="OnAddImageClick" Style="{StaticResource CgPropertiesWideButtonStyle}">
+                        <StackPanel Style="{StaticResource CgPropertiesButtonContentStyle}">
+                            <common:StrokeIcon Data="{StaticResource CgIconImage}" />
+                            <TextBlock x:Uid="PropertiesReplaceImageText" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Grid.Column="1"
+                        Command="{x:Bind ViewModel.RemoveImageCommand, Mode=OneWay}"
+                        Style="{StaticResource CgPropertiesWideButtonStyle}">
+                        <StackPanel Style="{StaticResource CgPropertiesButtonContentStyle}">
+                            <FontIcon Glyph="{StaticResource CgPropertiesGlyphDelete}" Style="{StaticResource CgPropertiesIconStyle}" />
+                            <TextBlock x:Uid="PropertiesRemoveImageText" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <TextBlock x:Uid="PropertiesLayoutHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <local:PropertiesLayoutView Layout="{x:Bind ViewModel.Layout, Mode=OneWay}" />
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <Grid Style="{StaticResource CgPropertiesTwoColumnGridStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Command="{x:Bind ViewModel.DuplicateCommand, Mode=OneWay}" Style="{StaticResource CgPropertiesWideButtonStyle}">
+                    <StackPanel Style="{StaticResource CgPropertiesButtonContentStyle}">
+                        <FontIcon Glyph="{StaticResource CgPropertiesGlyphDuplicate}" Style="{StaticResource CgPropertiesIconStyle}" />
+                        <TextBlock x:Uid="PropertiesDuplicateText" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    Grid.Column="1"
+                    Command="{x:Bind ViewModel.DeleteCommand, Mode=OneWay}"
+                    Style="{StaticResource CgPropertiesWideButtonStyle}">
+                    <StackPanel Style="{StaticResource CgPropertiesButtonContentStyle}">
+                        <FontIcon Glyph="{StaticResource CgPropertiesGlyphDelete}" Style="{StaticResource CgPropertiesDangerIconStyle}" />
+                        <TextBlock x:Uid="PropertiesDeleteText" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

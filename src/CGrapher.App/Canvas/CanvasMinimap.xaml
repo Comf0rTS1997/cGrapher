@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Canvas.CanvasMinimap"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:CGrapher.App.Common"
+    xmlns:win2d="using:Microsoft.Graphics.Canvas.UI.Xaml"
+    Width="{StaticResource CgMinimapWidth}"
+    Height="{StaticResource CgMinimapHeight}">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Canvas/CanvasResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border
+        x:Name="Surface"
+        x:Uid="CanvasMinimapSurface"
+        common:RoundedCornerClip.IsEnabled="True"
+        PointerCaptureLost="OnPointerCaptureLost"
+        PointerMoved="OnPointerMoved"
+        PointerPressed="OnPointerPressed"
+        PointerReleased="OnPointerReleased"
+        Style="{StaticResource CanvasSurfaceStyle}">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="SlideTransform" />
+        </Border.RenderTransform>
+        <win2d:CanvasControl x:Name="MapSurface" ClearColor="Transparent" />
+    </Border>
+</UserControl>

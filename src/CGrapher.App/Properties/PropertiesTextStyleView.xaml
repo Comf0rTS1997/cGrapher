@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Properties.PropertiesTextStyleView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:CGrapher.App.Properties">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Properties/PropertiesResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <StackPanel Style="{StaticResource CgPropertiesFieldStyle}">
+            <TextBlock x:Uid="PropertiesStyleField" Style="{StaticResource CgPropertiesFieldLabelStyle}" />
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource CgPropertiesFormatSpacing}">
+                <ToggleButton
+                    x:Uid="PropertiesBoldToggle"
+                    Command="{x:Bind TextStyle.ToggleBoldCommand, Mode=OneWay}"
+                    IsChecked="{x:Bind TextStyle.IsBold, Mode=OneWay}"
+                    Style="{StaticResource CgPropertiesFormatToggleStyle}">
+                    <FontIcon Glyph="{StaticResource CgPropertiesGlyphBold}" Style="{StaticResource CgPropertiesIconStyle}" />
+                </ToggleButton>
+                <ToggleButton
+                    x:Uid="PropertiesItalicToggle"
+                    Command="{x:Bind TextStyle.ToggleItalicCommand, Mode=OneWay}"
+                    IsChecked="{x:Bind TextStyle.IsItalic, Mode=OneWay}"
+                    Style="{StaticResource CgPropertiesFormatToggleStyle}">
+                    <FontIcon Glyph="{StaticResource CgPropertiesGlyphItalic}" Style="{StaticResource CgPropertiesIconStyle}" />
+                </ToggleButton>
+                <ToggleButton
+                    x:Uid="PropertiesUnderlineToggle"
+                    Command="{x:Bind TextStyle.ToggleUnderlineCommand, Mode=OneWay}"
+                    IsChecked="{x:Bind TextStyle.IsUnderline, Mode=OneWay}"
+                    Style="{StaticResource CgPropertiesFormatToggleStyle}">
+                    <FontIcon Glyph="{StaticResource CgPropertiesGlyphUnderline}" Style="{StaticResource CgPropertiesIconStyle}" />
+                </ToggleButton>
+            </StackPanel>
+        </StackPanel>
+        <StackPanel Style="{StaticResource CgPropertiesFieldStyle}">
+            <TextBlock x:Uid="PropertiesFontColorField" Style="{StaticResource CgPropertiesFieldLabelStyle}" />
+            <local:PropertiesSwatches Row="{x:Bind TextStyle.FontColors, Mode=OneWay}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

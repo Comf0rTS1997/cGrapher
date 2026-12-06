@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Properties.PropertiesSectionView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:CGrapher.App.Common"
+    xmlns:local="using:CGrapher.App.Properties">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Properties/PropertiesResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <local:PropertiesHeader Subtitle="{x:Bind ViewModel.Subtitle, Mode=OneWay}" Title="{x:Bind ViewModel.Title, Mode=OneWay}">
+            <local:PropertiesHeader.Icon>
+                <common:StrokeIcon
+                    Width="{StaticResource CgLargeIconSize}"
+                    Height="{StaticResource CgLargeIconSize}"
+                    Data="{StaticResource CgIconSection}" />
+            </local:PropertiesHeader.Icon>
+        </local:PropertiesHeader>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <StackPanel Style="{StaticResource CgPropertiesFieldStyle}">
+                <TextBlock x:Uid="PropertiesNameField" Style="{StaticResource CgPropertiesFieldLabelStyle}" />
+                <TextBox
+                    x:Uid="PropertiesSectionNameBox"
+                    KeyDown="OnNameKeyDown"
+                    LostFocus="{x:Bind ViewModel.Name.EndEdit}"
+                    Style="{StaticResource CgLocalTextBoxStyle}"
+                    Text="{x:Bind ViewModel.Name.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <TextBlock x:Uid="PropertiesColorHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <local:PropertiesSwatches Row="{x:Bind ViewModel.Colors, Mode=OneWay}" />
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <TextBlock x:Uid="PropertiesLayoutHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <local:PropertiesLayoutView Layout="{x:Bind ViewModel.Layout, Mode=OneWay}" />
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <!--  "Remove section" needs more than half the row, so it keeps its natural width.  -->
+            <Grid Style="{StaticResource CgPropertiesTwoColumnGridStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Command="{x:Bind ViewModel.RemoveSectionCommand, Mode=OneWay}" Style="{StaticResource CgPropertiesWideButtonStyle}">
+                    <StackPanel Style="{StaticResource CgPropertiesButtonContentStyle}">
+                        <common:StrokeIcon Data="{StaticResource CgIconUnwrap}" />
+                        <TextBlock x:Uid="PropertiesRemoveSectionText" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    Grid.Column="1"
+                    Command="{x:Bind ViewModel.DeleteCommand, Mode=OneWay}"
+                    Style="{StaticResource CgPropertiesWideButtonStyle}">
+                    <StackPanel Style="{StaticResource CgPropertiesButtonContentStyle}">
+                        <FontIcon Glyph="{StaticResource CgPropertiesGlyphDelete}" Style="{StaticResource CgPropertiesDangerIconStyle}" />
+                        <TextBlock x:Uid="PropertiesDeleteText" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <TextBlock Style="{StaticResource CgPropertiesNoteStyle}" Text="{x:Bind ViewModel.Note, Mode=OneWay}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

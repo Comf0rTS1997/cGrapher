@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CGrapher.App/CGrapher.App.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/CGrapher.Core/CGrapher.Core.csproj" />
+    <Project Path="src/CGrapher.Pdf/CGrapher.Pdf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CGrapher.App.Tests/CGrapher.App.Tests.csproj" />
+    <Project Path="tests/CGrapher.Core.Tests/CGrapher.Core.Tests.csproj" />
+    <Project Path="tests/CGrapher.Pdf.Tests/CGrapher.Pdf.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/CGrapher.Bench/CGrapher.Bench.csproj" />
+  </Folder>
+</Solution>

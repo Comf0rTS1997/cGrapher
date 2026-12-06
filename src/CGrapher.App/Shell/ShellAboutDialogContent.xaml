@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Shell.ShellAboutDialogContent"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="{StaticResource CgDialogContentWidth}">
+
+    <UserControl.Resources>
+        <Thickness x:Key="ShellAboutLicenseMargin">0,12,0,0</Thickness>
+        <!--  Pulls the link buttons left by their padding so their text lines up with the lines above.  -->
+        <Thickness x:Key="ShellAboutLinksMargin">-12,0,0,0</Thickness>
+    </UserControl.Resources>
+
+    <Grid ColumnSpacing="{StaticResource CgAboutSpacing}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Image
+            Width="{StaticResource CgAboutLogoSize}"
+            Height="{StaticResource CgAboutLogoSize}"
+            VerticalAlignment="Top"
+            AutomationProperties.AccessibilityView="Raw"
+            Source="ms-appx:///Assets/AppLogo-128.png" />
+        <StackPanel Grid.Column="1">
+            <TextBlock x:Uid="ShellAppName" Style="{StaticResource ShellAboutNameTextStyle}" />
+            <TextBlock Style="{StaticResource ShellSecondaryCaptionTextStyle}" Text="{x:Bind ViewModel.VersionText}" />
+            <TextBlock x:Uid="ShellAboutCopyright" Style="{StaticResource ShellSecondaryCaptionTextStyle}" />
+            <TextBlock
+                x:Uid="ShellAboutDescription"
+                Margin="{StaticResource CgAboutDescriptionMargin}"
+                TextWrapping="Wrap" />
+            <TextBlock x:Uid="ShellAboutBuiltWith" Style="{StaticResource ShellSecondaryCaptionTextStyle}" />
+            <TextBlock x:Uid="ShellAboutLicense" Margin="{StaticResource ShellAboutLicenseMargin}" />
+            <!--  In-app viewers: the app is offline, so nothing here opens a browser.  -->
+            <StackPanel Margin="{StaticResource ShellAboutLinksMargin}" Orientation="Horizontal">
+                <HyperlinkButton x:Uid="ShellAboutLicenseButton" Command="{x:Bind ViewModel.ViewLicenseCommand}" />
+                <HyperlinkButton x:Uid="ShellAboutNoticesButton" Command="{x:Bind ViewModel.ViewNoticesCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

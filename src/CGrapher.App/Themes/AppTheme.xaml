@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Shell rows and columns  -->
+    <x:Double x:Key="CgTitleBarHeight">40</x:Double>
+    <GridLength x:Key="CgTitleBarRowHeight">40</GridLength>
+    <x:Double x:Key="CgCommandBarHeight">48</x:Double>
+    <GridLength x:Key="CgCommandBarRowHeight">48</GridLength>
+    <x:Double x:Key="CgStatusBarHeight">32</x:Double>
+    <GridLength x:Key="CgStatusBarRowHeight">32</GridLength>
+    <x:Double x:Key="CgPropertiesPaneWidth">300</x:Double>
+    <Thickness x:Key="CgShellContentPadding">8,0,8,0</Thickness>
+    <x:Double x:Key="CgShellGap">8</x:Double>
+    <Thickness x:Key="CgCardBorderThickness">1</Thickness>
+
+    <!--  Title bar  -->
+    <Thickness x:Key="CgTitleBarPadding">16,0,0,0</Thickness>
+    <x:Double x:Key="CgTitleBarSpacing">10</x:Double>
+    <x:Double x:Key="CgTitleBarIconSize">16</x:Double>
+
+    <!--  Command bar  -->
+    <Thickness x:Key="CgCommandBarPadding">12,0,12,6</Thickness>
+    <x:Double x:Key="CgCommandBarSpacing">2</x:Double>
+    <x:Double x:Key="CgCommandButtonWidth">40</x:Double>
+    <x:Double x:Key="CgCommandButtonHeight">34</x:Double>
+    <x:Double x:Key="CgCommandSeparatorHeight">20</x:Double>
+    <Thickness x:Key="CgCommandSeparatorMargin">6,0,6,0</Thickness>
+
+    <!--  Status bar  -->
+    <Thickness x:Key="CgStatusBarPadding">16,0,12,0</Thickness>
+    <x:Double x:Key="CgStatusBarFontSize">12</x:Double>
+    <x:Double x:Key="CgStatusBarSpacing">2</x:Double>
+    <x:Double x:Key="CgStatusBarItemSpacing">6</x:Double>
+    <x:Double x:Key="CgStatusBarIconSize">14</x:Double>
+    <x:Double x:Key="CgStatusBarSeparatorHeight">14</x:Double>
+    <Thickness x:Key="CgStatusBarSeparatorMargin">12,0,12,0</Thickness>
+    <x:Double x:Key="CgStatusBarButtonHeight">24</x:Double>
+    <x:Double x:Key="CgStatusBarButtonMinWidth">28</x:Double>
+    <x:Double x:Key="CgZoomSliderWidth">140</x:Double>
+    <x:Double x:Key="CgZoomLabelMinWidth">52</x:Double>
+
+    <!--  Canvas overlays (toolbox, info bar, minimap)  -->
+    <Thickness x:Key="CgCanvasOverlayMargin">12</Thickness>
+    <x:Double x:Key="CgToolboxButtonSize">36</x:Double>
+    <Thickness x:Key="CgToolboxPadding">4</Thickness>
+    <x:Double x:Key="CgToolboxSpacing">2</x:Double>
+    <Thickness x:Key="CgToolboxSeparatorMargin">6,4,6,4</Thickness>
+    <x:Double x:Key="CgMinimapWidth">208</x:Double>
+    <x:Double x:Key="CgMinimapHeight">136</x:Double>
+
+    <!--  Properties pane  -->
+    <Thickness x:Key="CgPaneHeaderPadding">16,16,16,8</Thickness>
+    <Thickness x:Key="CgPaneSectionPadding">16,4,16,10</Thickness>
+    <x:Double x:Key="CgPaneHeaderSpacing">12</x:Double>
+    <x:Double x:Key="CgPaneHeaderIconTileSize">40</x:Double>
+    <x:Double x:Key="CgPaneFieldSpacing">6</x:Double>
+    <x:Double x:Key="CgPaneRowSpacing">8</x:Double>
+
+    <!--  Icons  -->
+    <x:Double x:Key="CgIconSize">16</x:Double>
+    <x:Double x:Key="CgLargeIconSize">20</x:Double>
+
+    <!--  Fonts: each chain ends in a family every Windows 10 and 11 install has, so text never depends on a downloadable font.  -->
+    <FontFamily x:Key="CgTextFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="CgIconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <!--  FontIcon reads this key; pinning it keeps the Windows 10 fallback whatever WinUI ships as its default.  -->
+    <StaticResource x:Key="SymbolThemeFontFamily" ResourceKey="CgIconFontFamily" />
+
+    <!--  App-specific colors the WinUI theme set does not provide  -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="CgCanvasBackgroundColor">#FFFBFBFB</Color>
+            <Color x:Key="CgGridDotColor">#21000000</Color>
+            <Color x:Key="CgGridMajorDotColor">#3D000000</Color>
+            <Color x:Key="CgSmartGuideColor">#FFE3008C</Color>
+            <Color x:Key="CgDangerColor">#FFC42B1C</Color>
+            <SolidColorBrush x:Key="CgCanvasBackgroundBrush" Color="{StaticResource CgCanvasBackgroundColor}" />
+            <SolidColorBrush x:Key="CgGridDotBrush" Color="{StaticResource CgGridDotColor}" />
+            <SolidColorBrush x:Key="CgGridMajorDotBrush" Color="{StaticResource CgGridMajorDotColor}" />
+            <SolidColorBrush x:Key="CgSmartGuideBrush" Color="{StaticResource CgSmartGuideColor}" />
+            <SolidColorBrush x:Key="CgDangerBrush" Color="{StaticResource CgDangerColor}" />
+            <!--  Tint behind active toggles and tools (the demo's accent-soft).  -->
+            <SolidColorBrush
+                x:Key="CgAccentSoftBrush"
+                Opacity="0.1"
+                Color="{ThemeResource SystemAccentColorDark1}" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="CgCanvasBackgroundColor">#FF1C1C1C</Color>
+            <Color x:Key="CgGridDotColor">#17FFFFFF</Color>
+            <Color x:Key="CgGridMajorDotColor">#2EFFFFFF</Color>
+            <Color x:Key="CgSmartGuideColor">#FFFF6EC7</Color>
+            <Color x:Key="CgDangerColor">#FFFF99A4</Color>
+            <SolidColorBrush x:Key="CgCanvasBackgroundBrush" Color="{StaticResource CgCanvasBackgroundColor}" />
+            <SolidColorBrush x:Key="CgGridDotBrush" Color="{StaticResource CgGridDotColor}" />
+            <SolidColorBrush x:Key="CgGridMajorDotBrush" Color="{StaticResource CgGridMajorDotColor}" />
+            <SolidColorBrush x:Key="CgSmartGuideBrush" Color="{StaticResource CgSmartGuideColor}" />
+            <SolidColorBrush x:Key="CgDangerBrush" Color="{StaticResource CgDangerColor}" />
+            <SolidColorBrush
+                x:Key="CgAccentSoftBrush"
+                Opacity="0.14"
+                Color="{ThemeResource SystemAccentColorLight2}" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <StaticResource x:Key="CgCanvasBackgroundColor" ResourceKey="SystemColorWindowColor" />
+            <StaticResource x:Key="CgGridDotColor" ResourceKey="SystemColorGrayTextColor" />
+            <StaticResource x:Key="CgGridMajorDotColor" ResourceKey="SystemColorWindowTextColor" />
+            <StaticResource x:Key="CgSmartGuideColor" ResourceKey="SystemColorHighlightColor" />
+            <StaticResource x:Key="CgDangerColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="CgCanvasBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CgGridDotBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CgGridMajorDotBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CgSmartGuideBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CgDangerBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <!--  High contrast marks active items by the highlight foreground alone.  -->
+            <SolidColorBrush x:Key="CgAccentSoftBrush" Color="Transparent" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+</ResourceDictionary>

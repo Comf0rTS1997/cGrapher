@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Shell.ShellStatusBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="using:CGrapher.App.Common"
+    xmlns:shell="using:CGrapher.App.Shell"
+    FontSize="{StaticResource CgStatusBarFontSize}"
+    Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel
+            VerticalAlignment="Center"
+            Orientation="Horizontal"
+            Spacing="{StaticResource CgStatusBarSpacing}">
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource CgStatusBarItemSpacing}">
+                <common:StrokeIcon Data="{x:Bind shell:ShellToolIcons.For(ViewModel.ActiveTool), Mode=OneWay}" Style="{StaticResource ShellStatusIconStyle}" />
+                <TextBlock Style="{StaticResource ShellStatusTextStyle}" Text="{x:Bind ViewModel.ActiveToolName, Mode=OneWay}" />
+            </StackPanel>
+            <Rectangle Style="{StaticResource ShellStatusSeparatorStyle}" />
+            <TextBlock Style="{StaticResource ShellStatusTextStyle}" Text="{x:Bind ViewModel.CursorText, Mode=OneWay}" />
+            <Rectangle Style="{StaticResource ShellStatusSeparatorStyle}" />
+            <TextBlock Style="{StaticResource ShellStatusTextStyle}" Text="{x:Bind ViewModel.SelectionText, Mode=OneWay}" />
+        </StackPanel>
+
+        <StackPanel
+            Grid.Column="1"
+            VerticalAlignment="Center"
+            Orientation="Horizontal"
+            Spacing="{StaticResource CgStatusBarSpacing}">
+            <ToggleButton
+                x:Uid="ShellMinimapButton"
+                IsChecked="{x:Bind ViewModel.IsMinimapVisible, Mode=TwoWay}"
+                Style="{StaticResource ShellStatusToggleButtonStyle}">
+                <common:StrokeIcon Data="{StaticResource CgIconMinimap}" Style="{StaticResource ShellStatusIconStyle}" />
+            </ToggleButton>
+            <Button
+                x:Uid="ShellZoomToFitButton"
+                Command="{x:Bind ViewModel.FitCommand}"
+                Style="{StaticResource ShellStatusButtonStyle}">
+                <common:StrokeIcon Data="{StaticResource CgIconFit}" Style="{StaticResource ShellStatusIconStyle}" />
+            </Button>
+            <Rectangle Style="{StaticResource ShellStatusSeparatorStyle}" />
+            <Button
+                x:Uid="ShellZoomOutButton"
+                Command="{x:Bind ViewModel.ZoomOutCommand}"
+                Style="{StaticResource ShellStatusButtonStyle}">
+                <common:StrokeIcon Data="{StaticResource CgIconZoomOut}" Style="{StaticResource ShellStatusIconStyle}" />
+            </Button>
+            <Slider
+                x:Uid="ShellZoomSlider"
+                Width="{StaticResource CgZoomSliderWidth}"
+                Margin="{StaticResource CgZoomSliderMargin}"
+                VerticalAlignment="Center"
+                IsThumbToolTipEnabled="False"
+                Maximum="{x:Bind ViewModel.ZoomSliderMaximum}"
+                Minimum="{x:Bind ViewModel.ZoomSliderMinimum}"
+                Value="{x:Bind ViewModel.ZoomSliderValue, Mode=TwoWay}" />
+            <Button
+                x:Uid="ShellZoomInButton"
+                Command="{x:Bind ViewModel.ZoomInCommand}"
+                Style="{StaticResource ShellStatusButtonStyle}">
+                <common:StrokeIcon Data="{StaticResource CgIconZoomIn}" Style="{StaticResource ShellStatusIconStyle}" />
+            </Button>
+            <Button
+                x:Uid="ShellResetZoomButton"
+                Command="{x:Bind ViewModel.ResetZoomCommand}"
+                Content="{x:Bind ViewModel.ZoomPercentText, Mode=OneWay}"
+                Style="{StaticResource ShellZoomLabelButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

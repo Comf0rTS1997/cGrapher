@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Shell.ShellSettingsDialogContent"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    Width="{StaticResource CgDialogContentWidth}">
+
+    <UserControl.Resources>
+        <!--  The cards are narrower than the toolkit's 476 px default, yet header and combo box still fit side by side.  -->
+        <x:Double x:Key="SettingsCardWrapThreshold">400</x:Double>
+    </UserControl.Resources>
+
+    <StackPanel Spacing="{StaticResource CgSettingsCardSpacing}">
+        <toolkit:SettingsCard x:Uid="ShellSettingsThemeCard">
+            <ComboBox
+                x:Uid="ShellSettingsThemeBox"
+                Width="{StaticResource CgSettingsComboBoxWidth}"
+                ItemsSource="{x:Bind ViewModel.ThemeOptions}"
+                SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}" />
+        </toolkit:SettingsCard>
+        <toolkit:SettingsCard x:Uid="ShellSettingsWheelCard">
+            <ComboBox
+                x:Uid="ShellSettingsWheelBox"
+                Width="{StaticResource CgSettingsComboBoxWidth}"
+                ItemsSource="{x:Bind ViewModel.WheelModeOptions}"
+                SelectedIndex="{x:Bind ViewModel.WheelModeIndex, Mode=TwoWay}" />
+        </toolkit:SettingsCard>
+    </StackPanel>
+</UserControl>

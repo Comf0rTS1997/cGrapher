@@ -1,0 +1,6 @@
+FileOpenDialog
+FileSaveDialog
+IFileDialog
+IShellItem
+SHCreateItemFromParsingName
+WerAddExcludedApplication

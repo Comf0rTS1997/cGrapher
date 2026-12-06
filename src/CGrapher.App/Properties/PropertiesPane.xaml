@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CGrapher.App.Properties.PropertiesPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:CGrapher.App.Properties"
+    x:Uid="PropertiesPaneRoot">
+
+    <!--  Every state view stays loaded and is only shown or hidden, so a focused text box is never rebuilt.  -->
+    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid>
+            <local:PropertiesCanvasView ViewModel="{x:Bind ViewModel.Canvas}" Visibility="{x:Bind ViewModel.IsCanvasVisible, Mode=OneWay}" />
+            <local:PropertiesShapeView ViewModel="{x:Bind ViewModel.Shape}" Visibility="{x:Bind ViewModel.IsShapeVisible, Mode=OneWay}" />
+            <local:PropertiesSectionView ViewModel="{x:Bind ViewModel.Section}" Visibility="{x:Bind ViewModel.IsSectionVisible, Mode=OneWay}" />
+            <local:PropertiesWireView ViewModel="{x:Bind ViewModel.Wire}" Visibility="{x:Bind ViewModel.IsWireVisible, Mode=OneWay}" />
+            <local:PropertiesMultipleView ViewModel="{x:Bind ViewModel.Multiple}" Visibility="{x:Bind ViewModel.IsMultipleVisible, Mode=OneWay}" />
+        </Grid>
+    </ScrollViewer>
+</UserControl>

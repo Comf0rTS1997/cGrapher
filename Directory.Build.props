@@ -1,0 +1,44 @@
+<Project>
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!-- Offline guard: network, browser, launcher, push and telemetry-prone APIs fail the build (docs/PRIVACY.md). -->
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0030;RS0031</WarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Link="BannedSymbols.txt" />
+  </ItemGroup>
+
+  <!-- The analyzer cannot see XAML, so links and remote image sources there fail the build here (docs/PRIVACY.md). -->
+  <PropertyGroup>
+    <CgOnlineXamlPattern>(?i)\bNavigateUri\s*=|Source\s*=\s*[\x22\x27]\s*https?:</CgOnlineXamlPattern>
+  </PropertyGroup>
+
+  <Target Name="CgCheckOfflineXaml" BeforeTargets="BeforeBuild" Condition="'$(UseWinUI)' == 'true'">
+    <ItemGroup>
+      <CgXamlFile Include="**\*.xaml" Exclude="bin\**;obj\**;artifacts\**" />
+      <CgXamlFile>
+        <GoesOnline>$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(FullPath)')), '$(CgOnlineXamlPattern)'))</GoesOnline>
+      </CgXamlFile>
+    </ItemGroup>
+    <Error
+      Condition="'%(CgXamlFile.GoesOnline)' == 'True'"
+      File="%(CgXamlFile.FullPath)"
+      Text="XAML must not set NavigateUri or load a source from an http or https URI: cGrapher makes no network connections (docs/PRIVACY.md)." />
+  </Target>
+
+  <!-- Release binaries and PDBs record /_/ instead of this machine's source paths; Debug keeps real paths for the debugger. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+
+</Project>

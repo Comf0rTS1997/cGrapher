@@ -1,0 +1,1245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CanvasDropCaption" xml:space="preserve">
+    <value>Add image</value>
+  </data>
+  <data name="CanvasDropFailed" xml:space="preserve">
+    <value>The dropped image could not be added. {0}</value>
+  </data>
+  <data name="CanvasDropUnreadable" xml:space="preserve">
+    <value>The dropped file could not be read.</value>
+  </data>
+  <data name="CanvasMenuAddSection" xml:space="preserve">
+    <value>Add section here</value>
+  </data>
+  <data name="CanvasMenuAddShape" xml:space="preserve">
+    <value>Add rounded rectangle here</value>
+  </data>
+  <data name="CanvasMenuAddText" xml:space="preserve">
+    <value>Add text here</value>
+  </data>
+  <data name="CanvasMenuBringToFront" xml:space="preserve">
+    <value>Bring to front</value>
+  </data>
+  <data name="CanvasMenuBringToFrontShortcut" xml:space="preserve">
+    <value>Ctrl+]</value>
+  </data>
+  <data name="CanvasMenuCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="CanvasMenuCopyShortcut" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="CanvasMenuCut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="CanvasMenuCutShortcut" xml:space="preserve">
+    <value>Ctrl+X</value>
+  </data>
+  <data name="CanvasMenuDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="CanvasMenuDeleteShortcut" xml:space="preserve">
+    <value>Del</value>
+  </data>
+  <data name="CanvasMenuDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="CanvasMenuDuplicateShortcut" xml:space="preserve">
+    <value>Ctrl+D</value>
+  </data>
+  <data name="CanvasMenuEditText" xml:space="preserve">
+    <value>Edit text</value>
+  </data>
+  <data name="CanvasMenuEditTextShortcut" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="CanvasMenuPaste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="CanvasMenuPasteShortcut" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
+  <data name="CanvasMenuRemoveSection" xml:space="preserve">
+    <value>Remove section</value>
+  </data>
+  <data name="CanvasMenuRemoveSectionShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+G</value>
+  </data>
+  <data name="CanvasMenuRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="CanvasMenuRenameShortcut" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="CanvasMenuResetZoom" xml:space="preserve">
+    <value>Reset zoom</value>
+  </data>
+  <data name="CanvasMenuResetZoomShortcut" xml:space="preserve">
+    <value>Ctrl+0</value>
+  </data>
+  <data name="CanvasMenuSelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="CanvasMenuSelectAllShortcut" xml:space="preserve">
+    <value>Ctrl+A</value>
+  </data>
+  <data name="CanvasMenuSendToBack" xml:space="preserve">
+    <value>Send to back</value>
+  </data>
+  <data name="CanvasMenuSendToBackShortcut" xml:space="preserve">
+    <value>Ctrl+[</value>
+  </data>
+  <data name="CanvasMenuWrapInSection" xml:space="preserve">
+    <value>Wrap in section</value>
+  </data>
+  <data name="CanvasMenuWrapInSectionShortcut" xml:space="preserve">
+    <value>Ctrl+Alt+G</value>
+  </data>
+  <data name="CanvasMenuZoomToFit" xml:space="preserve">
+    <value>Zoom to fit</value>
+  </data>
+  <data name="CanvasMenuZoomToFitShortcut" xml:space="preserve">
+    <value>Shift+1</value>
+  </data>
+  <data name="CanvasMinimapSurface.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Minimap</value>
+  </data>
+  <data name="CanvasPickerNoShape.Text" xml:space="preserve">
+    <value>No shape</value>
+  </data>
+  <data name="CanvasPickerNoShapeShortcut.Text" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="CanvasPickerTitle.Text" xml:space="preserve">
+    <value>Add shape</value>
+  </data>
+  <data name="CanvasToolboxSurface.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="CanvasViewSurface.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Diagram canvas</value>
+  </data>
+  <data name="CountConnectionOne" xml:space="preserve">
+    <value>{0} connection</value>
+  </data>
+  <data name="CountConnectionOther" xml:space="preserve">
+    <value>{0} connections</value>
+  </data>
+  <data name="CountItemOne" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="CountItemOther" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="CountSectionOne" xml:space="preserve">
+    <value>{0} section</value>
+  </data>
+  <data name="CountSectionOther" xml:space="preserve">
+    <value>{0} sections</value>
+  </data>
+  <data name="CountShapeOne" xml:space="preserve">
+    <value>{0} shape</value>
+  </data>
+  <data name="CountShapeOther" xml:space="preserve">
+    <value>{0} shapes</value>
+  </data>
+  <data name="CountWireOne" xml:space="preserve">
+    <value>{0} wire</value>
+  </data>
+  <data name="CountWireOther" xml:space="preserve">
+    <value>{0} wires</value>
+  </data>
+  <data name="ExportBackgroundBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="ExportBackgroundCanvas.Content" xml:space="preserve">
+    <value>Canvas colour</value>
+  </data>
+  <data name="ExportBackgroundCard.Description" xml:space="preserve">
+    <value>What fills the area behind the diagram</value>
+  </data>
+  <data name="ExportBackgroundCard.Header" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="ExportBackgroundCustom.Content" xml:space="preserve">
+    <value>Custom colour</value>
+  </data>
+  <data name="ExportBackgroundTransparent.Content" xml:space="preserve">
+    <value>Transparent</value>
+  </data>
+  <data name="ExportBackgroundWhite.Content" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="ExportClipped" xml:space="preserve">
+    <value>At actual size the diagram is larger than the page, so its edges are cut off. Turn on Fit to page or choose a larger page.</value>
+  </data>
+  <data name="ExportCustomColorButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Custom background colour</value>
+  </data>
+  <data name="ExportCustomColorButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Choose the custom colour</value>
+  </data>
+  <data name="ExportDialogExportButton" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="ExportDialogTitle" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="ExportDotsCard.Description" xml:space="preserve">
+    <value>Draw the canvas dot grid behind the diagram</value>
+  </data>
+  <data name="ExportDotsCard.Header" xml:space="preserve">
+    <value>Canvas dots</value>
+  </data>
+  <data name="ExportDotsSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Canvas dots</value>
+  </data>
+  <data name="ExportDpi150.Content" xml:space="preserve">
+    <value>150</value>
+  </data>
+  <data name="ExportDpi300.Content" xml:space="preserve">
+    <value>300</value>
+  </data>
+  <data name="ExportDpi72.Content" xml:space="preserve">
+    <value>72</value>
+  </data>
+  <data name="ExportDpi96.Content" xml:space="preserve">
+    <value>96</value>
+  </data>
+  <data name="ExportDpiBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Custom resolution</value>
+  </data>
+  <data name="ExportDpiCard.Description" xml:space="preserve">
+    <value>Dots per inch; 96 DPI is 1×</value>
+  </data>
+  <data name="ExportDpiCard.Header" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="ExportDpiPresets.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="ExportEmbedImagesCard.Description" xml:space="preserve">
+    <value>Off leaves shape images out and keeps the file small</value>
+  </data>
+  <data name="ExportEmbedImagesCard.Header" xml:space="preserve">
+    <value>Embed images</value>
+  </data>
+  <data name="ExportEmbedImagesSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Embed images</value>
+  </data>
+  <data name="ExportEstimateFittedPage" xml:space="preserve">
+    <value>Fitted page · {0} × {1} mm</value>
+  </data>
+  <data name="ExportEstimatePage" xml:space="preserve">
+    <value>{0} {1} · {2} × {3} mm</value>
+  </data>
+  <data name="ExportEstimatePixels" xml:space="preserve">
+    <value>{0} × {1} px</value>
+  </data>
+  <data name="ExportEstimateRaster" xml:space="preserve">
+    <value>{0} × {1} px · {2} DPI</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Couldn't export {0}. {1}</value>
+  </data>
+  <data name="ExportFileTypeBmp" xml:space="preserve">
+    <value>BMP image</value>
+  </data>
+  <data name="ExportFileTypeGif" xml:space="preserve">
+    <value>GIF image</value>
+  </data>
+  <data name="ExportFileTypeJpeg" xml:space="preserve">
+    <value>JPEG image</value>
+  </data>
+  <data name="ExportFileTypePdf" xml:space="preserve">
+    <value>PDF document</value>
+  </data>
+  <data name="ExportFileTypePng" xml:space="preserve">
+    <value>PNG image</value>
+  </data>
+  <data name="ExportFileTypeSvg" xml:space="preserve">
+    <value>SVG vector image</value>
+  </data>
+  <data name="ExportFileTypeTiff" xml:space="preserve">
+    <value>TIFF image</value>
+  </data>
+  <data name="ExportFitPageCard.Description" xml:space="preserve">
+    <value>Scale the diagram to the page; off prints it at actual size</value>
+  </data>
+  <data name="ExportFitPageCard.Header" xml:space="preserve">
+    <value>Fit to page</value>
+  </data>
+  <data name="ExportFitPageSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Fit to page</value>
+  </data>
+  <data name="ExportFormatBmp" xml:space="preserve">
+    <value>BMP</value>
+  </data>
+  <data name="ExportFormatBmpDescription" xml:space="preserve">
+    <value>Uncompressed image for older apps</value>
+  </data>
+  <data name="ExportFormatGif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="ExportFormatGifDescription" xml:space="preserve">
+    <value>256-colour image with simple transparency</value>
+  </data>
+  <data name="ExportFormatJpeg" xml:space="preserve">
+    <value>JPEG</value>
+  </data>
+  <data name="ExportFormatJpegDescription" xml:space="preserve">
+    <value>Small photo-style image, no transparency</value>
+  </data>
+  <data name="ExportFormatList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="ExportFormatPdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="ExportFormatPdfDescription" xml:space="preserve">
+    <value>Document for printing and sharing</value>
+  </data>
+  <data name="ExportFormatPng" xml:space="preserve">
+    <value>PNG</value>
+  </data>
+  <data name="ExportFormatPngDescription" xml:space="preserve">
+    <value>Lossless image with transparency</value>
+  </data>
+  <data name="ExportFormatSvg" xml:space="preserve">
+    <value>SVG</value>
+  </data>
+  <data name="ExportFormatSvgDescription" xml:space="preserve">
+    <value>Scalable vector drawing for the web</value>
+  </data>
+  <data name="ExportFormatTiff" xml:space="preserve">
+    <value>TIFF</value>
+  </data>
+  <data name="ExportFormatTiffDescription" xml:space="preserve">
+    <value>Lossless image for print and archiving</value>
+  </data>
+  <data name="ExportGeneralHeading.Text" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="ExportGifNote.Message" xml:space="preserve">
+    <value>GIF pixels are fully transparent or fully opaque, so soft edges on a transparent background look jagged. PNG keeps them smooth.</value>
+  </data>
+  <data name="ExportImageHeading.Text" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="ExportMarginBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Margins</value>
+  </data>
+  <data name="ExportMarginCard.Description" xml:space="preserve">
+    <value>Space on every side of the page, in millimetres</value>
+  </data>
+  <data name="ExportMarginCard.Header" xml:space="preserve">
+    <value>Margins</value>
+  </data>
+  <data name="ExportOrientationAuto.Content" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="ExportOrientationBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Orientation</value>
+  </data>
+  <data name="ExportOrientationCard.Description" xml:space="preserve">
+    <value>Auto turns the page for wide diagrams</value>
+  </data>
+  <data name="ExportOrientationCard.Header" xml:space="preserve">
+    <value>Orientation</value>
+  </data>
+  <data name="ExportOrientationLandscape.Content" xml:space="preserve">
+    <value>Landscape</value>
+  </data>
+  <data name="ExportOrientationPortrait.Content" xml:space="preserve">
+    <value>Portrait</value>
+  </data>
+  <data name="ExportOrientationWordLandscape" xml:space="preserve">
+    <value>landscape</value>
+  </data>
+  <data name="ExportOrientationWordPortrait" xml:space="preserve">
+    <value>portrait</value>
+  </data>
+  <data name="ExportPaddingBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Padding</value>
+  </data>
+  <data name="ExportPaddingCard.Description" xml:space="preserve">
+    <value>Space around the diagram, in pixels at 1×</value>
+  </data>
+  <data name="ExportPaddingCard.Header" xml:space="preserve">
+    <value>Padding</value>
+  </data>
+  <data name="ExportPageA3.Content" xml:space="preserve">
+    <value>A3</value>
+  </data>
+  <data name="ExportPageA4.Content" xml:space="preserve">
+    <value>A4</value>
+  </data>
+  <data name="ExportPageFit.Content" xml:space="preserve">
+    <value>Fit to diagram</value>
+  </data>
+  <data name="ExportPageLegal.Content" xml:space="preserve">
+    <value>Legal</value>
+  </data>
+  <data name="ExportPageLetter.Content" xml:space="preserve">
+    <value>Letter</value>
+  </data>
+  <data name="ExportPageNameA3" xml:space="preserve">
+    <value>A3</value>
+  </data>
+  <data name="ExportPageNameA4" xml:space="preserve">
+    <value>A4</value>
+  </data>
+  <data name="ExportPageNameLegal" xml:space="preserve">
+    <value>Legal</value>
+  </data>
+  <data name="ExportPageNameLetter" xml:space="preserve">
+    <value>Letter</value>
+  </data>
+  <data name="ExportPageSizeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Page size</value>
+  </data>
+  <data name="ExportPageSizeCard.Description" xml:space="preserve">
+    <value>Fit to diagram sizes the page to the diagram</value>
+  </data>
+  <data name="ExportPageSizeCard.Header" xml:space="preserve">
+    <value>Page size</value>
+  </data>
+  <data name="ExportPdfHeading.Text" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="ExportPdfTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ExportPdfTextCard.Description" xml:space="preserve">
+    <value>Selectable text embeds the font; outlines need none</value>
+  </data>
+  <data name="ExportPdfTextCard.Header" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ExportPresetCustom.Content" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="ExportPreviewFailed" xml:space="preserve">
+    <value>The preview couldn't be drawn. {0}</value>
+  </data>
+  <data name="ExportPreviewImage.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="ExportQualityCard.Description" xml:space="preserve">
+    <value>Higher quality makes larger files</value>
+  </data>
+  <data name="ExportQualityCard.Header" xml:space="preserve">
+    <value>JPEG quality</value>
+  </data>
+  <data name="ExportQualitySlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>JPEG quality</value>
+  </data>
+  <data name="ExportProblemDotGridOmitted" xml:space="preserve">
+    <value>The dot grid would need up to {0} dots, more than the {1} an export draws, so it's left out.</value>
+  </data>
+  <data name="ExportProblemEmptyDiagram" xml:space="preserve">
+    <value>The diagram is empty, so there's nothing to export.</value>
+  </data>
+  <data name="ExportProblemNothingSelected" xml:space="preserve">
+    <value>Nothing is selected. Select what to export, or export the whole diagram.</value>
+  </data>
+  <data name="ExportProblemOutOfRange" xml:space="preserve">
+    <value>{0} must be between {1} and {2} {3}. It's {4}.</value>
+    <comment>{0} is a setting name, {1} to {2} the allowed range, {3} its unit and {4} the value entered.</comment>
+  </data>
+  <data name="ExportProblemSettingsMissing" xml:space="preserve">
+    <value>The {0} are missing.</value>
+    <comment>{0} is a group of settings, such as "image settings".</comment>
+  </data>
+  <data name="ExportProblemTransparencyUnsupported" xml:space="preserve">
+    <value>{0} files can't have a transparent background. Choose the canvas colour, white or a custom colour.</value>
+  </data>
+  <data name="ExportProblemUnknownValue" xml:space="preserve">
+    <value>Unknown {0} '{1}'.</value>
+    <comment>{0} is a setting name, {1} the value that was saved.</comment>
+  </data>
+  <data name="ExportResetButton.Content" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="ExportScale1.Content" xml:space="preserve">
+    <value>1×</value>
+  </data>
+  <data name="ExportScale2.Content" xml:space="preserve">
+    <value>2×</value>
+  </data>
+  <data name="ExportScale3.Content" xml:space="preserve">
+    <value>3×</value>
+  </data>
+  <data name="ExportScale4.Content" xml:space="preserve">
+    <value>4×</value>
+  </data>
+  <data name="ExportScaleBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Custom scale</value>
+  </data>
+  <data name="ExportScaleCard.Description" xml:space="preserve">
+    <value>Output pixels for each diagram pixel</value>
+  </data>
+  <data name="ExportScaleCard.Header" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="ExportScalePresets.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="ExportScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Scope</value>
+  </data>
+  <data name="ExportScopeCard.Description" xml:space="preserve">
+    <value>The whole diagram or only the selection</value>
+  </data>
+  <data name="ExportScopeCard.Header" xml:space="preserve">
+    <value>Scope</value>
+  </data>
+  <data name="ExportScopeSelection.Content" xml:space="preserve">
+    <value>Selection</value>
+  </data>
+  <data name="ExportScopeWhole.Content" xml:space="preserve">
+    <value>Whole diagram</value>
+  </data>
+  <data name="ExportSettingBackground" xml:space="preserve">
+    <value>background</value>
+  </data>
+  <data name="ExportSettingBackgroundSettings" xml:space="preserve">
+    <value>background settings</value>
+  </data>
+  <data name="ExportSettingCommonSettings" xml:space="preserve">
+    <value>common export settings</value>
+  </data>
+  <data name="ExportSettingFormat" xml:space="preserve">
+    <value>export format</value>
+  </data>
+  <data name="ExportSettingJpegQuality" xml:space="preserve">
+    <value>JPEG quality</value>
+  </data>
+  <data name="ExportSettingPadding" xml:space="preserve">
+    <value>Padding</value>
+  </data>
+  <data name="ExportSettingPdfMargins" xml:space="preserve">
+    <value>Margins</value>
+  </data>
+  <data name="ExportSettingPdfOrientation" xml:space="preserve">
+    <value>page orientation</value>
+  </data>
+  <data name="ExportSettingPdfPageSize" xml:space="preserve">
+    <value>page size</value>
+  </data>
+  <data name="ExportSettingPdfSettings" xml:space="preserve">
+    <value>PDF settings</value>
+  </data>
+  <data name="ExportSettingPdfTextMode" xml:space="preserve">
+    <value>text mode</value>
+  </data>
+  <data name="ExportSettingRasterSettings" xml:space="preserve">
+    <value>image settings</value>
+  </data>
+  <data name="ExportSettingRasterSizing" xml:space="preserve">
+    <value>image size</value>
+  </data>
+  <data name="ExportSettingResolution" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="ExportSettingScale" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="ExportSettingScope" xml:space="preserve">
+    <value>export scope</value>
+  </data>
+  <data name="ExportSettingSvgSettings" xml:space="preserve">
+    <value>SVG settings</value>
+  </data>
+  <data name="ExportSettingSvgTextMode" xml:space="preserve">
+    <value>text mode</value>
+  </data>
+  <data name="ExportSettingTheme" xml:space="preserve">
+    <value>theme</value>
+  </data>
+  <data name="ExportSizingBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="ExportSizingCard.Description" xml:space="preserve">
+    <value>By scale, or by print resolution</value>
+  </data>
+  <data name="ExportSizingCard.Header" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="ExportSizingDpi.Content" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="ExportSizingScale.Content" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="ExportSucceeded" xml:space="preserve">
+    <value>Exported {0}</value>
+  </data>
+  <data name="ExportSvgBackgroundCard.Description" xml:space="preserve">
+    <value>Off makes the SVG transparent</value>
+  </data>
+  <data name="ExportSvgBackgroundCard.Header" xml:space="preserve">
+    <value>Include background</value>
+  </data>
+  <data name="ExportSvgBackgroundSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Include background</value>
+  </data>
+  <data name="ExportSvgHeading.Text" xml:space="preserve">
+    <value>SVG</value>
+  </data>
+  <data name="ExportSvgTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ExportSvgTextCard.Description" xml:space="preserve">
+    <value>Editable text stays searchable; outlines look the same everywhere</value>
+  </data>
+  <data name="ExportSvgTextCard.Header" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ExportTextEditable.Content" xml:space="preserve">
+    <value>Editable text</value>
+  </data>
+  <data name="ExportTextOutlines.Content" xml:space="preserve">
+    <value>Outlines</value>
+  </data>
+  <data name="ExportTextSelectable.Content" xml:space="preserve">
+    <value>Selectable text</value>
+  </data>
+  <data name="ExportThemeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="ExportThemeCard.Description" xml:space="preserve">
+    <value>Colours of shapes, text and the canvas</value>
+  </data>
+  <data name="ExportThemeCard.Header" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="ExportThemeDark.Content" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="ExportThemeFollow.Content" xml:space="preserve">
+    <value>Follow app</value>
+  </data>
+  <data name="ExportThemeLight.Content" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ExportTitleBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="ExportTitleCard.Description" xml:space="preserve">
+    <value>Shown by PDF viewers; empty uses the document name</value>
+  </data>
+  <data name="ExportTitleCard.Header" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="ExportTooLarge" xml:space="preserve">
+    <value>The image would be {0} × {1} pixels, too large to render. Choose a smaller scale or resolution.</value>
+  </data>
+  <data name="ExportUnitDpi" xml:space="preserve">
+    <value>DPI</value>
+  </data>
+  <data name="ExportUnitMillimetres" xml:space="preserve">
+    <value>mm</value>
+  </data>
+  <data name="ExportUnitPercent" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="ExportUnitPixels" xml:space="preserve">
+    <value>px</value>
+  </data>
+  <data name="ExportUnitTimes" xml:space="preserve">
+    <value>×</value>
+  </data>
+  <data name="ImageImportFailedWithReason" xml:space="preserve">
+    <value>{0} could not be added. {1}</value>
+  </data>
+  <data name="ImageImportPickerFailed" xml:space="preserve">
+    <value>The file picker could not be opened. {0}</value>
+  </data>
+  <data name="ImageImportPickerFileType" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="ImageImportSvgNoSize" xml:space="preserve">
+    <value>The SVG has no usable size; it needs a viewBox or an absolute width and height.</value>
+  </data>
+  <data name="ImageImportSvgNotSupported" xml:space="preserve">
+    <value>SVG images need a newer version of Windows.</value>
+  </data>
+  <data name="ImageImportSvgUnreadable" xml:space="preserve">
+    <value>The SVG markup could not be read.</value>
+  </data>
+  <data name="ImageImportTooLarge" xml:space="preserve">
+    <value>{0} could not be added. The image is too large or damaged.</value>
+  </data>
+  <data name="ImageImportUndecodable" xml:space="preserve">
+    <value>{0} could not be decoded. The file may be damaged, or Windows lacks a codec for it.</value>
+  </data>
+  <data name="ImageImportUnexpectedFailure" xml:space="preserve">
+    <value>The image could not be added. {0}</value>
+  </data>
+  <data name="ImageImportUnsupported" xml:space="preserve">
+    <value>{0} is not a supported image. Use PNG, JPEG, GIF, BMP, WebP or SVG.</value>
+  </data>
+  <data name="PropertiesAddColorButton.Content" xml:space="preserve">
+    <value>Add color</value>
+  </data>
+  <data name="PropertiesAddImageText.Text" xml:space="preserve">
+    <value>Add image…</value>
+  </data>
+  <data name="PropertiesAlignBottomButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Align bottom</value>
+  </data>
+  <data name="PropertiesAlignBottomButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Align bottom</value>
+  </data>
+  <data name="PropertiesAlignCenterButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Align center</value>
+  </data>
+  <data name="PropertiesAlignCenterButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Align center</value>
+  </data>
+  <data name="PropertiesAlignHeading.Text" xml:space="preserve">
+    <value>Align</value>
+  </data>
+  <data name="PropertiesAlignLeftButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Align left</value>
+  </data>
+  <data name="PropertiesAlignLeftButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Align left</value>
+  </data>
+  <data name="PropertiesAlignMiddleButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Align middle</value>
+  </data>
+  <data name="PropertiesAlignMiddleButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Align middle</value>
+  </data>
+  <data name="PropertiesAlignRightButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Align right</value>
+  </data>
+  <data name="PropertiesAlignRightButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Align right</value>
+  </data>
+  <data name="PropertiesAlignTopButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Align top</value>
+  </data>
+  <data name="PropertiesAlignTopButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Align top</value>
+  </data>
+  <data name="PropertiesArrowsHeading.Text" xml:space="preserve">
+    <value>Arrows</value>
+  </data>
+  <data name="PropertiesBoldToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="PropertiesBoldToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bold (Ctrl+B)</value>
+  </data>
+  <data name="PropertiesCancelColorButton.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="PropertiesCanvasDotsCard.Header" xml:space="preserve">
+    <value>Canvas dots</value>
+  </data>
+  <data name="PropertiesCanvasDotsSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Canvas dots</value>
+  </data>
+  <data name="PropertiesCanvasHeader.Title" xml:space="preserve">
+    <value>Canvas</value>
+  </data>
+  <data name="PropertiesCanvasHeading.Text" xml:space="preserve">
+    <value>Canvas</value>
+  </data>
+  <data name="PropertiesColorHeading.Text" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="PropertiesCustomColorTitle.Text" xml:space="preserve">
+    <value>Custom color</value>
+  </data>
+  <data name="PropertiesDeleteText.Text" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="PropertiesDuplicateText.Text" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="PropertiesEndArrowCard.Header" xml:space="preserve">
+    <value>End arrow</value>
+  </data>
+  <data name="PropertiesEndArrowSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>End arrow</value>
+  </data>
+  <data name="PropertiesFillColorHeading.Text" xml:space="preserve">
+    <value>Fill color</value>
+  </data>
+  <data name="PropertiesFontColorField.Text" xml:space="preserve">
+    <value>Font color</value>
+  </data>
+  <data name="PropertiesGuidesCard.Header" xml:space="preserve">
+    <value>Align to edges</value>
+  </data>
+  <data name="PropertiesGuidesSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Align to edges</value>
+  </data>
+  <data name="PropertiesImageDropNote.Text" xml:space="preserve">
+    <value>Or drop an image file onto the shape.</value>
+  </data>
+  <data name="PropertiesImageErrorBar.Title" xml:space="preserve">
+    <value>Image not added</value>
+  </data>
+  <data name="PropertiesImageHeading.Text" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="PropertiesImageModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Image mode</value>
+  </data>
+  <data name="PropertiesImageModeFill.Content" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="PropertiesImageModeIcon.Content" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="PropertiesItalicToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+  <data name="PropertiesItalicToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Italic (Ctrl+I)</value>
+  </data>
+  <data name="PropertiesLabelField.Text" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="PropertiesLayoutHeading.Text" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="PropertiesLayoutHeightBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Height</value>
+  </data>
+  <data name="PropertiesLayoutHeightPrefix.Text" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="PropertiesLayoutWidthBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="PropertiesLayoutWidthPrefix.Text" xml:space="preserve">
+    <value>W</value>
+  </data>
+  <data name="PropertiesLayoutXBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="PropertiesLayoutXPrefix.Text" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="PropertiesLayoutYBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="PropertiesLayoutYPrefix.Text" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="PropertiesLineColorHeading.Text" xml:space="preserve">
+    <value>Line color</value>
+  </data>
+  <data name="PropertiesLineDashed.Content" xml:space="preserve">
+    <value>Dashed</value>
+  </data>
+  <data name="PropertiesLineHeading.Text" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="PropertiesLineSolid.Content" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="PropertiesLineStyleBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Line style</value>
+  </data>
+  <data name="PropertiesMultipleHeader.Title" xml:space="preserve">
+    <value>Multiple items</value>
+  </data>
+  <data name="PropertiesNameField.Text" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="PropertiesNewWiresBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>New wires</value>
+  </data>
+  <data name="PropertiesNewWiresHeading.Text" xml:space="preserve">
+    <value>New wires</value>
+  </data>
+  <data name="PropertiesPaneRoot.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="PropertiesRemoveImageText.Text" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="PropertiesRemoveSectionText.Text" xml:space="preserve">
+    <value>Remove section</value>
+  </data>
+  <data name="PropertiesReplaceImageText.Text" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="PropertiesReverseText.Text" xml:space="preserve">
+    <value>Reverse</value>
+  </data>
+  <data name="PropertiesRoutingBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Routing</value>
+  </data>
+  <data name="PropertiesRoutingCurved.Content" xml:space="preserve">
+    <value>Curved</value>
+  </data>
+  <data name="PropertiesRoutingElbow.Content" xml:space="preserve">
+    <value>Elbow</value>
+  </data>
+  <data name="PropertiesRoutingHeading.Text" xml:space="preserve">
+    <value>Routing</value>
+  </data>
+  <data name="PropertiesRoutingStraight.Content" xml:space="preserve">
+    <value>Straight</value>
+  </data>
+  <data name="PropertiesSectionFallbackName" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="PropertiesSectionNameBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="PropertiesSectionNameBox.PlaceholderText" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="PropertiesSectionNote" xml:space="preserve">
+    <value>Remove section keeps what is inside. Delete also removes the {0} inside.</value>
+  </data>
+  <data name="PropertiesSectionSubtitle" xml:space="preserve">
+    <value>Section · {0} inside</value>
+  </data>
+  <data name="PropertiesShapeHeading.Text" xml:space="preserve">
+    <value>Shape</value>
+  </data>
+  <data name="PropertiesShapeInSection" xml:space="preserve">
+    <value>in {0}</value>
+  </data>
+  <data name="PropertiesShapeKindBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Shape</value>
+  </data>
+  <data name="PropertiesShapeLabelBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="PropertiesShapeLabelBox.PlaceholderText" xml:space="preserve">
+    <value>Add text</value>
+  </data>
+  <data name="PropertiesShapeSubtitle" xml:space="preserve">
+    <value>Shape</value>
+  </data>
+  <data name="PropertiesSnapCard.Header" xml:space="preserve">
+    <value>Snap to grid</value>
+  </data>
+  <data name="PropertiesSnapSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Snap to grid</value>
+  </data>
+  <data name="PropertiesStartArrowCard.Header" xml:space="preserve">
+    <value>Start arrow</value>
+  </data>
+  <data name="PropertiesStartArrowSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Start arrow</value>
+  </data>
+  <data name="PropertiesStyleField.Text" xml:space="preserve">
+    <value>Style</value>
+  </data>
+  <data name="PropertiesSwatchAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="PropertiesSwatchCustom" xml:space="preserve">
+    <value>Custom color…</value>
+  </data>
+  <data name="PropertiesTextHeading.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="PropertiesThicknessSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Thickness</value>
+  </data>
+  <data name="PropertiesUnderlineToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Underline</value>
+  </data>
+  <data name="PropertiesUnderlineToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Underline (Ctrl+U)</value>
+  </data>
+  <data name="PropertiesWireHeader.Title" xml:space="preserve">
+    <value>Wire</value>
+  </data>
+  <data name="PropertiesWireLabelBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="PropertiesWireLabelBox.PlaceholderText" xml:space="preserve">
+    <value>Add label</value>
+  </data>
+  <data name="PropertiesWireLooseEnd" xml:space="preserve">
+    <value>Loose end</value>
+  </data>
+  <data name="PropertiesWireWidthFormat" xml:space="preserve">
+    <value>{0}px</value>
+  </data>
+  <data name="PropertiesWrapText.Text" xml:space="preserve">
+    <value>Wrap in section</value>
+  </data>
+  <data name="ShellAboutBuiltWith.Text" xml:space="preserve">
+    <value>Built with WinUI 3 and .NET</value>
+  </data>
+  <data name="ShellAboutCopyright.Text" xml:space="preserve">
+    <value>© 2026 comf0rts</value>
+  </data>
+  <data name="ShellAboutDescription.Text" xml:space="preserve">
+    <value>Draw shapes, connect them with wires and group them into sections on an endless canvas.</value>
+  </data>
+  <data name="ShellAboutLicense.Text" xml:space="preserve">
+    <value>License: MIT</value>
+  </data>
+  <data name="ShellAboutLicenseButton.Content" xml:space="preserve">
+    <value>View license</value>
+  </data>
+  <data name="ShellAboutNoticesButton.Content" xml:space="preserve">
+    <value>Third-party notices</value>
+  </data>
+  <data name="ShellAboutTitle" xml:space="preserve">
+    <value>About cGrapher</value>
+  </data>
+  <data name="ShellAboutVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="ShellAppName.Text" xml:space="preserve">
+    <value>cGrapher</value>
+  </data>
+  <data name="ShellCopyButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Ctrl+C</value>
+  </data>
+  <data name="ShellCopyButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ShellCutButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Ctrl+X</value>
+  </data>
+  <data name="ShellCutButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ShellDeleteButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Del</value>
+  </data>
+  <data name="ShellDeleteButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ShellDialogBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="ShellDialogCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ShellDialogClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ShellDialogDontSave" xml:space="preserve">
+    <value>Don't save</value>
+  </data>
+  <data name="ShellDialogOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ShellDialogSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ShellDuplicateButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Ctrl+D</value>
+  </data>
+  <data name="ShellDuplicateButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="ShellFileDialogCloudMessage" xml:space="preserve">
+    <value>“{0}” is in a OneDrive folder, so it will be uploaded to the cloud.</value>
+  </data>
+  <data name="ShellFileDialogDiagramType" xml:space="preserve">
+    <value>cGrapher diagram</value>
+  </data>
+  <data name="ShellFileDialogFailedTitle" xml:space="preserve">
+    <value>Couldn't show the file dialog</value>
+  </data>
+  <data name="ShellLicenseReadFailed" xml:space="preserve">
+    <value>Couldn't open {0}</value>
+  </data>
+  <data name="ShellLicenseTitle" xml:space="preserve">
+    <value>License</value>
+  </data>
+  <data name="ShellMenuAbout.Text" xml:space="preserve">
+    <value>About cGrapher</value>
+  </data>
+  <data name="ShellMenuButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="ShellMenuExit.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Alt+F4</value>
+  </data>
+  <data name="ShellMenuExit.Text" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="ShellMenuExport.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+E</value>
+  </data>
+  <data name="ShellMenuExport.Text" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="ShellMenuNew.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+N</value>
+  </data>
+  <data name="ShellMenuNew.Text" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="ShellMenuOpen.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+O</value>
+  </data>
+  <data name="ShellMenuOpen.Text" xml:space="preserve">
+    <value>Open…</value>
+  </data>
+  <data name="ShellMenuSave.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+S</value>
+  </data>
+  <data name="ShellMenuSave.Text" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ShellMenuSaveAs.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+Shift+S</value>
+  </data>
+  <data name="ShellMenuSaveAs.Text" xml:space="preserve">
+    <value>Save as…</value>
+  </data>
+  <data name="ShellMenuSettings.KeyboardAcceleratorTextOverride" xml:space="preserve">
+    <value>Ctrl+,</value>
+  </data>
+  <data name="ShellMenuSettings.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="ShellMinimapButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="ShellMinimapButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Minimap</value>
+  </data>
+  <data name="ShellNoticesTitle" xml:space="preserve">
+    <value>Third-party notices</value>
+  </data>
+  <data name="ShellOpenFailedTitle" xml:space="preserve">
+    <value>Couldn't open “{0}”</value>
+  </data>
+  <data name="ShellPasteButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
+  <data name="ShellPasteButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ShellPropertiesButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="ShellRedoButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Ctrl+Y</value>
+  </data>
+  <data name="ShellRedoButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="ShellResetZoomButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Ctrl+0</value>
+  </data>
+  <data name="ShellResetZoomButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Reset to 100%</value>
+  </data>
+  <data name="ShellSaveChangesMessage" xml:space="preserve">
+    <value>Do you want to save changes to “{0}”?</value>
+  </data>
+  <data name="ShellSaveChangesTitle" xml:space="preserve">
+    <value>Save changes?</value>
+  </data>
+  <data name="ShellSaveFailedTitle" xml:space="preserve">
+    <value>Couldn't save “{0}”</value>
+  </data>
+  <data name="ShellSettingsThemeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>App theme</value>
+  </data>
+  <data name="ShellSettingsThemeCard.Description" xml:space="preserve">
+    <value>Select which app theme to display</value>
+  </data>
+  <data name="ShellSettingsThemeCard.Header" xml:space="preserve">
+    <value>App theme</value>
+  </data>
+  <data name="ShellSettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="ShellSettingsWheelBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mouse wheel</value>
+  </data>
+  <data name="ShellSettingsWheelCard.Description" xml:space="preserve">
+    <value>Ctrl + wheel always zooms</value>
+  </data>
+  <data name="ShellSettingsWheelCard.Header" xml:space="preserve">
+    <value>Mouse wheel</value>
+  </data>
+  <data name="ShellStatusCounts" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="ShellStatusCursor" xml:space="preserve">
+    <value>X {0}   Y {1}</value>
+  </data>
+  <data name="ShellStatusSelected" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="ShellStatusZoomPercent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="ShellThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="ShellThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ShellThemeSystem" xml:space="preserve">
+    <value>Use system setting</value>
+  </data>
+  <data name="ShellUndoButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Ctrl+Z</value>
+  </data>
+  <data name="ShellUndoButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="ShellUntitledDocument" xml:space="preserve">
+    <value>Untitled diagram</value>
+  </data>
+  <data name="ShellWheelPans" xml:space="preserve">
+    <value>Pans the canvas</value>
+  </data>
+  <data name="ShellWheelZooms" xml:space="preserve">
+    <value>Zooms the canvas</value>
+  </data>
+  <data name="ShellWindowTitle" xml:space="preserve">
+    <value>{0} - cGrapher</value>
+  </data>
+  <data name="ShellZoomInButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Ctrl+=</value>
+  </data>
+  <data name="ShellZoomInButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ShellZoomOutButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Ctrl+−</value>
+  </data>
+  <data name="ShellZoomOutButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ShellZoomSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="ShellZoomToFitButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Shift+1</value>
+  </data>
+  <data name="ShellZoomToFitButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Zoom to fit</value>
+  </data>
+</root>
