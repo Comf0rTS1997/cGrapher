@@ -9,7 +9,8 @@
     <x:Double x:Key="CgPropertiesTitleFontSize">16</x:Double>
     <x:Double x:Key="CgPropertiesTitleLineHeight">22</x:Double>
     <x:Double x:Key="CgPropertiesFieldLabelFontSize">13</x:Double>
-    <Thickness x:Key="CgPropertiesSectionHeadingMargin">0,8,0,8</Thickness>
+    <Thickness x:Key="CgPropertiesSectionHeadingMargin">0,0,0,8</Thickness>
+    <Thickness x:Key="CgPropertiesSectionSeparatorThickness">0,1,0,0</Thickness>
     <Thickness x:Key="CgPropertiesFieldMargin">0,0,0,10</Thickness>
     <Thickness x:Key="CgPropertiesNoteMargin">0,8,0,0</Thickness>
     <x:Double x:Key="CgPropertiesLabelMinHeight">56</x:Double>
@@ -22,6 +23,7 @@
     <x:Double x:Key="CgPropertiesFormatSpacing">4</x:Double>
     <x:Double x:Key="CgPropertiesFormatButtonWidth">36</x:Double>
     <Thickness x:Key="CgPropertiesFormatButtonPadding">0,5,0,6</Thickness>
+    <x:Double x:Key="CgPropertiesFontSizeStep">1</x:Double>
     <Thickness x:Key="CgPropertiesSliderRowMargin">0,10,0,0</Thickness>
     <x:Double x:Key="CgPropertiesSliderValueWidth">40</x:Double>
     <x:Double x:Key="CgPropertiesImageCardSpacing">12</x:Double>
@@ -98,8 +100,11 @@
     </Style>
 
     <!--  Layout panels  -->
+    <!--  Each section draws its own top divider, so a hidden section never leaves a doubled line.  -->
     <Style x:Key="CgPropertiesSectionStyle" TargetType="StackPanel">
         <Setter Property="Padding" Value="{StaticResource CgPaneSectionPadding}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="{StaticResource CgPropertiesSectionSeparatorThickness}" />
     </Style>
 
     <Style x:Key="CgPropertiesFieldStyle" TargetType="StackPanel">
@@ -142,6 +147,13 @@
     <Style x:Key="CgPropertiesFormatToggleStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
         <Setter Property="Width" Value="{StaticResource CgPropertiesFormatButtonWidth}" />
         <Setter Property="Padding" Value="{StaticResource CgPropertiesFormatButtonPadding}" />
+    </Style>
+
+    <!--  Commits on Enter, focus loss or a spin step, so typing a size never adds an undo step per keystroke.  -->
+    <Style x:Key="CgPropertiesFontSizeBoxStyle" TargetType="NumberBox">
+        <Setter Property="SmallChange" Value="{StaticResource CgPropertiesFontSizeStep}" />
+        <Setter Property="SpinButtonPlacementMode" Value="Compact" />
+        <Setter Property="ValidationMode" Value="InvalidInputOverwritten" />
     </Style>
 
     <Style x:Key="CgPropertiesToggleSwitchStyle" TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}">

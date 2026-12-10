@@ -8,6 +8,9 @@ internal enum CanvasHitKind
     WireEnd,
     SectionTitle,
     Port,
+
+    /// <summary>Invisible band along the outline of the lone selected node; near a corner it holds both sides.</summary>
+    SideHandle,
     Node,
     Wire,
     SectionBody,

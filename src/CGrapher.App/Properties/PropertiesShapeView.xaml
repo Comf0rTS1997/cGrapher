@@ -26,7 +26,6 @@
         </local:PropertiesHeader>
 
         <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
-            <TextBlock x:Uid="PropertiesTextHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
             <StackPanel Style="{StaticResource CgPropertiesFieldStyle}">
                 <TextBlock x:Uid="PropertiesLabelField" Style="{StaticResource CgPropertiesFieldLabelStyle}" />
                 <TextBox
@@ -38,21 +37,24 @@
                     Text="{x:Bind ViewModel.Label.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     TextWrapping="Wrap" />
             </StackPanel>
-            <local:PropertiesTextStyleView TextStyle="{x:Bind ViewModel.TextStyle, Mode=OneWay}" />
-        </StackPanel>
-
-        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
-            <TextBlock x:Uid="PropertiesShapeHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
-            <ComboBox
-                x:Uid="PropertiesShapeKindBox"
-                HorizontalAlignment="Stretch"
-                ItemsSource="{x:Bind ViewModel.KindNames, Mode=OneWay}"
-                SelectedIndex="{x:Bind ViewModel.KindIndex, Mode=TwoWay}" />
+            <StackPanel Style="{StaticResource CgPropertiesFieldStyle}">
+                <TextBlock x:Uid="PropertiesShapeField" Style="{StaticResource CgPropertiesFieldLabelStyle}" />
+                <ComboBox
+                    x:Uid="PropertiesShapeKindBox"
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{x:Bind ViewModel.KindNames, Mode=OneWay}"
+                    SelectedIndex="{x:Bind ViewModel.KindIndex, Mode=TwoWay}" />
+            </StackPanel>
         </StackPanel>
 
         <StackPanel Style="{StaticResource CgPropertiesSectionStyle}" Visibility="{x:Bind ViewModel.IsFillVisible, Mode=OneWay}">
-            <TextBlock x:Uid="PropertiesFillColorHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <TextBlock x:Uid="PropertiesFillHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
             <local:PropertiesSwatches Row="{x:Bind ViewModel.FillColors, Mode=OneWay}" />
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
+            <TextBlock x:Uid="PropertiesFontHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <local:PropertiesTextStyleView TextStyle="{x:Bind ViewModel.TextStyle, Mode=OneWay}" />
         </StackPanel>
 
         <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">

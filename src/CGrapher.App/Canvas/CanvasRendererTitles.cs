@@ -23,12 +23,12 @@ internal sealed partial class CanvasRenderer
         titleChips.Clear();
         foreach (var section in frame.Sections)
         {
-            if (section.Id == frame.EditingId || SectionTitleLayout.ScreenBounds(section, frame.Camera) is not { } box || !box.Intersects(frame.Viewport))
+            if (section.Id == frame.EditingId || SectionTitleLayout.ScreenBounds(section, frame.Camera, frame.TextMetrics) is not { } box || !box.Intersects(frame.Viewport))
             {
                 continue;
             }
 
-            titleChips.Add((section, FitTitleChip(section, box)));
+            titleChips.Add((section, FitTitleChip(section, box, frame.TextMetrics)));
         }
 
         // Text between chips makes Direct2D flush its batch, so the names no later chip overlaps are drawn after all chips.
@@ -68,11 +68,11 @@ internal sealed partial class CanvasRenderer
     }
 
     // Narrows the title layout to the chip, so names wider than the section end in an ellipsis.
-    private Rect FitTitleChip(DiagramNode section, GeoRect box)
+    private Rect FitTitleChip(DiagramNode section, GeoRect box, DiagramTextMetrics metrics)
     {
-        var chip = resources.Text.SectionTitle(section);
-        var padding = CanvasTextStyles.SectionChipPaddingX;
-        var height = CanvasTextStyles.SectionChipHeight;
+        var chip = resources.Text.SectionTitle(section, metrics);
+        var padding = (float)metrics.SectionChip.PaddingX;
+        var height = metrics.SectionChip.Height;
         var width = (float)Math.Min(chip.TextWidth + (2 * padding), box.Width);
         chip.FitWidth(width - (2 * padding));
         return new Rect(box.X, box.Y + ((box.Height - height) * Half), width, height);
@@ -94,11 +94,12 @@ internal sealed partial class CanvasRenderer
 
     private void DrawTitleText(CanvasDrawingSession session, CanvasFrame frame, DiagramNode section, Rect rect)
     {
-        var chip = resources.Text.SectionTitle(section);
+        var chipMetrics = frame.TextMetrics.SectionChip;
+        var chip = resources.Text.SectionTitle(section, frame.TextMetrics);
         var colors = frame.Colors;
         var selected = frame.SelectedIds.Contains(section.Id);
         var stroke = CanvasColors.FromRgb(colors.Swatch(section.Color).Stroke);
-        var origin = new Vector2((float)rect.X + CanvasTextStyles.SectionChipPaddingX, (float)rect.Y + ((CanvasTextStyles.SectionChipHeight - chip.TextHeight) * Half));
+        var origin = new Vector2((float)(rect.X + chipMetrics.PaddingX), (float)(rect.Y + ((chipMetrics.Height - chip.TextHeight) * Half)));
         session.DrawTextLayout(chip.Layout, origin, selected ? colors.TextOnAccent : stroke);
     }
 }

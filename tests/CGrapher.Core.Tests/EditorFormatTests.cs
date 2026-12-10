@@ -64,6 +64,84 @@ public sealed class EditorFormatTests
     }
 
     [Fact]
+    public void FontFamilyAndSizeApplyToTextTargetsAsOneUndoStepEach()
+    {
+        var editor = NewEditor();
+        var section = editor.AddNode(DiagramNodeKind.Section, new GeoPoint(2000, 0));
+        var shape = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(0, 0));
+        var text = editor.AddNode(DiagramNodeKind.Text, new GeoPoint(0, 300));
+        var wire = editor.AddWireWithLooseEnd(Attached(shape.Id), new GeoPoint(500, 0));
+        editor.Select([section.Id, shape.Id, text.Id, wire.Id]);
+        editor.MarkSaved();
+
+        editor.SetFontFamily("Georgia");
+        editor.SetFontSize(20);
+
+        Assert.All(TargetStyles(editor, shape.Id, text.Id, wire.Id), style => Assert.Equal(("Georgia", 20d), (style.FontFamily, style.FontSize)));
+        Assert.True(editor.Document.GetNode(text.Id).TextStyle.Bold);
+        Assert.Equal(DiagramTextStyle.Plain, editor.Document.GetNode(section.Id).TextStyle);
+
+        editor.Undo();
+        Assert.All(TargetStyles(editor, shape.Id, text.Id, wire.Id), style => Assert.Equal(("Georgia", (double?)null), (style.FontFamily, style.FontSize)));
+        editor.Undo();
+        Assert.All(TargetStyles(editor, shape.Id, text.Id, wire.Id), style => Assert.Null(style.FontFamily));
+        Assert.False(editor.IsDirty);
+        editor.Redo();
+        Assert.All(TargetStyles(editor, shape.Id, text.Id, wire.Id), style => Assert.Equal("Georgia", style.FontFamily));
+    }
+
+    [Fact]
+    public void NullFontsReturnToTheDefaultAndSizesClampToTheRange()
+    {
+        var editor = NewEditor();
+        var shape = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(0, 0));
+        editor.SetFontFamily("Georgia");
+        editor.SetFontSize(300);
+        Assert.Equal(DiagramTextStyle.MaxFontSize, editor.Document.GetNode(shape.Id).TextStyle.FontSize);
+
+        editor.SetFontSize(1);
+        Assert.Equal(DiagramTextStyle.MinFontSize, editor.Document.GetNode(shape.Id).TextStyle.FontSize);
+
+        editor.SetFontFamily(null);
+        editor.SetFontSize(null);
+        Assert.Equal(DiagramTextStyle.Plain, editor.Document.GetNode(shape.Id).TextStyle);
+        Assert.Throws<ArgumentException>(() => editor.SetFontFamily("  "));
+        Assert.Throws<ArgumentOutOfRangeException>(() => editor.SetFontSize(double.NaN));
+    }
+
+    [Fact]
+    public void FormatAndColourChangesKeepTheFonts()
+    {
+        var editor = NewEditor();
+        var shape = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(0, 0));
+        editor.SetFontFamily("Georgia");
+        editor.SetFontSize(18);
+
+        editor.ToggleTextFormat(DiagramEditorTextFormat.Bold);
+        editor.ToggleTextFormat(DiagramEditorTextFormat.Italic);
+        editor.ToggleTextFormat(DiagramEditorTextFormat.Underline);
+        editor.SetTextColor(DiagramColor.FromKey(PaletteKey.Red));
+
+        var expected = new DiagramTextStyle(true, true, true, DiagramColor.FromKey(PaletteKey.Red)) with { FontFamily = "Georgia", FontSize = 18 };
+        Assert.Equal(expected, editor.Document.GetNode(shape.Id).TextStyle);
+    }
+
+    [Fact]
+    public void SelectedTextStylesSummariseToASharedOrMixedFont()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(0, 0));
+        var b = editor.AddNode(DiagramNodeKind.Ellipse, new GeoPoint(600, 0));
+        editor.SetFontSize(24);
+        editor.Select([a.Id, b.Id]);
+        editor.SetFontFamily("Georgia");
+
+        var summary = DiagramTextFontSummary.Of(TargetStyles(editor, a.Id, b.Id));
+
+        Assert.Equal(new DiagramTextFontSummary(true, "Georgia", false, null), summary);
+    }
+
+    [Fact]
     public void ColourAppliesToNodesAndWiresAndDrivesTheNextShapeColour()
     {
         var editor = NewEditor();
@@ -149,4 +227,7 @@ public sealed class EditorFormatTests
         Assert.Throws<InvalidOperationException>(() => editor.SetNodeImage(section.Id, imageId));
         Assert.Throws<ArgumentException>(() => editor.SetImage("missing"));
     }
+
+    private static DiagramTextStyle[] TargetStyles(DiagramEditor editor, params string[] ids) =>
+        [.. ids.Select(id => editor.Document.FindNode(id)?.TextStyle ?? editor.Document.GetWire(id).TextStyle)];
 }

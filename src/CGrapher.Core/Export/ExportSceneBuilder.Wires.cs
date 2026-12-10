@@ -35,10 +35,11 @@ public sealed partial class ExportSceneBuilder
     // Mirrors CanvasRendererWires.DrawWireLabel: a chip centred on the route midpoint that masks the wire.
     private void AddWireLabel(List<ExportPrimitive> output, ExportSceneContext context, DiagramWire wire, GeoPoint anchor)
     {
-        var font = LabelFont(Metrics.ChipFontSize, wire.TextStyle);
+        var chipMetrics = context.TextMetrics.WireChip(wire.TextStyle);
+        var font = LabelFont(context.TextMetrics.FamilyOf(wire.TextStyle), chipMetrics.FontSize, wire.TextStyle);
         var block = LayoutText(new ExportTextRequest(wire.Label, font, double.PositiveInfinity, ExportTextWrapping.NoWrap));
-        var width = block.Width + (2 * Metrics.WireChipPaddingX);
-        var height = Metrics.WireChipHeight;
+        var width = block.Width + (2 * chipMetrics.PaddingX);
+        var height = chipMetrics.Height;
         var chip = new GeoRect(anchor.X - (width * Half), anchor.Y - (height * Half), width, height);
         output.Add(new ExportRectPrimitive(ExportPrimitiveRole.WireLabelChip, wire.Id, chip, Metrics.ChipCornerRadius, context.ChipBackground, null));
         var origin = new GeoPoint(anchor.X - (block.Width * Half), anchor.Y - (block.Height * Half));

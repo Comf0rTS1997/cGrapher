@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
@@ -20,6 +21,8 @@
   <!-- The app is a WinUI executable, so its platform-independent classes are compiled in here instead of referenced. -->
   <ItemGroup>
     <Compile Include="..\..\src\CGrapher.App\Canvas\CanvasPointerTime.cs" Link="Linked\CanvasPointerTime.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Canvas\CanvasTextFont.cs" Link="Linked\CanvasTextFont.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\AppFontCatalog.cs" Link="Linked\AppFontCatalog.cs" />
     <Compile Include="..\..\src\CGrapher.App\Common\AppInputMode.cs" Link="Linked\AppInputMode.cs" />
     <Compile Include="..\..\src\CGrapher.App\Common\AppInputTrace.cs" Link="Linked\AppInputTrace.cs" />
     <Compile Include="..\..\src\CGrapher.App\Common\AppInputTraceFile.cs" Link="Linked\AppInputTraceFile.cs" />
@@ -33,10 +36,13 @@
     <Compile Include="..\..\src\CGrapher.App\Export\ExportFileNames.cs" Link="Linked\ExportFileNames.cs" />
     <Compile Include="..\..\src\CGrapher.App\Export\ExportPreferences.cs" Link="Linked\ExportPreferences.cs" />
     <Compile Include="..\..\src\CGrapher.App\Export\ExportTempFile.cs" Link="Linked\ExportTempFile.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Properties\PropertiesFontText.cs" Link="Linked\PropertiesFontText.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Properties\PropertiesFontViewModel.cs" Link="Linked\PropertiesFontViewModel.cs" />
     <Compile Include="..\..\src\CGrapher.App\Shell\ShellFileDialogCloudFolders.cs" Link="Linked\ShellFileDialogCloudFolders.cs" />
     <Compile Include="..\..\src\CGrapher.App\Shell\ShellFileDialogFilter.cs" Link="Linked\ShellFileDialogFilter.cs" />
     <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsDto.cs" Link="Linked\ShellSettingsDto.cs" />
     <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsFile.cs" Link="Linked\ShellSettingsFile.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsFontViewModel.cs" Link="Linked\ShellSettingsFontViewModel.cs" />
     <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsJsonContext.cs" Link="Linked\ShellSettingsJsonContext.cs" />
     <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsStore.cs" Link="Linked\ShellSettingsStore.cs" />
   </ItemGroup>

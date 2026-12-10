@@ -1,4 +1,5 @@
 using CGrapher.Core.Geometry;
+using CGrapher.Core.Model;
 
 namespace CGrapher.Core.Routing;
 
@@ -33,7 +34,12 @@ public sealed class WireGeometry
     /// <summary>Midpoint of the route where the label is centred.</summary>
     public GeoPoint LabelAnchor { get; }
 
-    public GeoRect LabelBounds => LabelBox(LabelWidth);
+    /// <summary>Label editor box centred on the label anchor: the design box scaled with the wire's label chip.</summary>
+    public GeoRect LabelBounds(DiagramTextChip chip)
+    {
+        var scale = chip.Height / DiagramTextMetrics.Default.WireChip(DiagramTextStyle.Plain).Height;
+        return LabelBox(LabelWidth * scale, LabelHeight * scale);
+    }
 
     /// <summary>Flattened stroke path used for hit testing.</summary>
     public IReadOnlyList<GeoPoint> Polyline { get; }
@@ -44,5 +50,8 @@ public sealed class WireGeometry
     public double DistanceTo(GeoPoint point) => GeoMath.DistanceToPolyline(point, Polyline);
 
     /// <summary>Label box of the given width centred on the label anchor, <see cref="LabelHeight"/> tall.</summary>
-    public GeoRect LabelBox(double width) => new(LabelAnchor.X - (width / 2), LabelAnchor.Y - (LabelHeight / 2), width, LabelHeight);
+    public GeoRect LabelBox(double width) => LabelBox(width, LabelHeight);
+
+    /// <summary>Label box of the given size centred on the label anchor.</summary>
+    public GeoRect LabelBox(double width, double height) => new(LabelAnchor.X - (width / 2), LabelAnchor.Y - (height / 2), width, height);
 }

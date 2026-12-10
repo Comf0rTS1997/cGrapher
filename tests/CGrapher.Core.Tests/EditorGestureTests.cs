@@ -110,6 +110,93 @@ public sealed class EditorGestureTests
     }
 
     [Fact]
+    public void ResizeFromTheEastSideSnapsTheRightEdgeAndKeepsTheHeight()
+    {
+        var editor = NewEditor();
+        var node = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+
+        editor.BeginResize(node.Id, GeoSides.East, new GeoPoint(160, 40));
+
+        AssertRect(0, 0, 230, 80, editor.UpdateResize(new GeoPoint(233, 70), false, false));
+        AssertRect(0, 0, 233, 80, editor.UpdateResize(new GeoPoint(233, 70), false, true));
+        editor.EndResize();
+        AssertRect(0, 0, 233, 80, editor.Document.GetNode(node.Id).Bounds);
+    }
+
+    [Fact]
+    public void ResizeFromTheWestSideMovesTheLeftEdgeAndKeepsTheRight()
+    {
+        var editor = NewEditor();
+        var node = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+
+        editor.BeginResize(node.Id, GeoSides.West, new GeoPoint(0, 40));
+
+        AssertRect(-30, 0, 190, 80, editor.UpdateResize(new GeoPoint(-27, 10), false, false));
+        AssertRect(-27, 0, 187, 80, editor.UpdateResize(new GeoPoint(-27, 10), false, true));
+        editor.CancelResize();
+        AssertRect(0, 0, 160, 80, editor.Document.GetNode(node.Id).Bounds);
+    }
+
+    [Fact]
+    public void ResizeFromTheNorthOrSouthSideChangesOnlyTheHeight()
+    {
+        var editor = NewEditor();
+        var node = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+
+        editor.BeginResize(node.Id, GeoSides.North, new GeoPoint(80, 0));
+        AssertRect(0, -20, 160, 100, editor.UpdateResize(new GeoPoint(10, -23), false, false));
+        editor.CancelResize();
+        editor.BeginResize(node.Id, GeoSides.South, new GeoPoint(80, 80));
+        AssertRect(0, 0, 160, 120, editor.UpdateResize(new GeoPoint(300, 117), false, false));
+        editor.EndResize();
+    }
+
+    [Fact]
+    public void SideResizeStopsAtTheMinimumSizeWithoutCrossingTheOppositeSide()
+    {
+        var editor = NewEditor();
+        var node = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+
+        editor.BeginResize(node.Id, GeoSides.East, new GeoPoint(160, 40));
+        AssertRect(0, 0, 24, 80, editor.UpdateResize(new GeoPoint(-100, 40), false, false));
+        editor.CancelResize();
+        editor.BeginResize(node.Id, GeoSides.North, new GeoPoint(80, 0));
+        AssertRect(0, 56, 160, 24, editor.UpdateResize(new GeoPoint(80, 500), false, false));
+        editor.EndResize();
+    }
+
+    [Fact]
+    public void ShiftSideResizeScalesTheOtherDimensionAboutTheCentre()
+    {
+        var editor = NewEditor();
+        var node = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+
+        editor.BeginResize(node.Id, GeoSides.East, new GeoPoint(160, 40));
+        AssertRect(0, -20, 240, 120, editor.UpdateResize(new GeoPoint(240, 90), true, false));
+        editor.CancelResize();
+        editor.BeginResize(node.Id, GeoSides.South, new GeoPoint(80, 80));
+        AssertRect(-40, 0, 240, 120, editor.UpdateResize(new GeoPoint(0, 120), true, false));
+        editor.CancelResize();
+        editor.BeginResize(node.Id, GeoSides.West, new GeoPoint(0, 40));
+        AssertRect(112, 28, 48, 24, editor.UpdateResize(new GeoPoint(200, 40), true, false));
+        editor.EndResize();
+    }
+
+    [Theory]
+    [InlineData(GeoSides.None)]
+    [InlineData(GeoSides.West | GeoSides.East)]
+    [InlineData(GeoSides.North | GeoSides.South | GeoSides.East)]
+    [InlineData((GeoSides)16)]
+    public void ResizeRejectsSidesThatAreNotOneSideOrCorner(GeoSides sides)
+    {
+        var editor = NewEditor();
+        var node = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => editor.BeginResize(node.Id, sides, new GeoPoint(0, 0)));
+        Assert.False(editor.IsGestureActive);
+    }
+
+    [Fact]
     public void ResizeWithoutMovementRecordsNothing()
     {
         var editor = NewEditor();

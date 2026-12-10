@@ -22,6 +22,46 @@ public sealed class SettingsTests
         Assert.Equal(DiagramRouting.Elbow, settings.DefaultWireRouting);
         Assert.True(settings.MinimapVisible);
         Assert.True(settings.PropertiesPaneVisible);
+        Assert.Equal(("Segoe UI Variable Text", 14d), (settings.DefaultFontFamily, settings.DefaultFontSize));
+        Assert.Same(DiagramTextMetrics.Default, settings.TextMetrics);
+    }
+
+    [Fact]
+    public void DefaultFontSizeClampsToTheRangeAndRejectsNonFiniteValues()
+    {
+        var settings = new EditorSettings();
+
+        settings.DefaultFontSize = 2;
+        Assert.Equal(EditorSettings.MinFontSize, settings.DefaultFontSize);
+        settings.DefaultFontSize = 400;
+        Assert.Equal(EditorSettings.MaxFontSize, settings.DefaultFontSize);
+        settings.DefaultFontSize = 15.5;
+        Assert.Equal(15.5, settings.DefaultFontSize);
+
+        Assert.Equal((DiagramTextStyle.MinFontSize, DiagramTextStyle.MaxFontSize), (EditorSettings.MinFontSize, EditorSettings.MaxFontSize));
+        Assert.Throws<ArgumentOutOfRangeException>(() => settings.DefaultFontSize = double.NaN);
+        Assert.Throws<ArgumentException>(() => settings.DefaultFontFamily = " ");
+        Assert.Equal(15.5, settings.DefaultFontSize);
+        Assert.Equal("Segoe UI Variable Text", settings.DefaultFontFamily);
+    }
+
+    [Fact]
+    public void DefaultFontChangesReplaceTheTextMetricsBeforeNotifying()
+    {
+        var settings = new EditorSettings();
+        var seen = new List<(string? Property, string Family, double Size)>();
+        settings.PropertyChanged += (_, args) => seen.Add((args.PropertyName, settings.TextMetrics.DefaultFamily, settings.TextMetrics.DefaultSize));
+
+        settings.DefaultFontSize = 18;
+        settings.DefaultFontSize = 18;
+        settings.DefaultFontFamily = "Georgia";
+        settings.DefaultFontSize = 100;
+        settings.DefaultFontSize = 72;
+
+        Assert.Equal(
+            [(nameof(EditorSettings.DefaultFontSize), "Segoe UI Variable Text", 18d), (nameof(EditorSettings.DefaultFontFamily), "Georgia", 18d), (nameof(EditorSettings.DefaultFontSize), "Georgia", 72d)],
+            seen);
+        Assert.Equal(72 * 12 / 14d, settings.TextMetrics.DefaultSizeOf(DiagramTextRole.WireLabel), 9);
     }
 
     [Fact]

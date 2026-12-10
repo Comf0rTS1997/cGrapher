@@ -27,7 +27,7 @@
         </StackPanel>
 
         <StackPanel Style="{StaticResource CgPropertiesSectionStyle}" Visibility="{x:Bind ViewModel.IsTextVisible, Mode=OneWay}">
-            <TextBlock x:Uid="PropertiesTextHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <TextBlock x:Uid="PropertiesFontHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
             <local:PropertiesTextStyleView TextStyle="{x:Bind ViewModel.TextStyle, Mode=OneWay}" />
         </StackPanel>
 

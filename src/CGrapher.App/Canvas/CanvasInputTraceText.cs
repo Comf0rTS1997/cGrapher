@@ -9,6 +9,7 @@ internal static class CanvasInputTraceText
     public const string DoubleClickArea = "double-click";
     public const string EditorArea = "editor";
     public const string FocusArea = "focus";
+    public const string KeyArea = "key";
 
     private const string NoElement = "none";
     private const string NameSeparator = "#";

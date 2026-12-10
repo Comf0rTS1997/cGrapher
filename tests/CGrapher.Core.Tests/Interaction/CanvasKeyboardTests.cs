@@ -36,6 +36,8 @@ public sealed class CanvasKeyboardTests
         { CanvasKey.N, CanvasModifiers.Control },
         { CanvasKey.O, CanvasModifiers.Control },
         { CanvasKey.S, CanvasModifiers.Control },
+        { CanvasKey.S, CanvasModifiers.Control | CanvasModifiers.Shift },
+        { CanvasKey.E, CanvasModifiers.Control },
         { CanvasKey.Comma, CanvasModifiers.Control },
         { CanvasKey.Delete, CanvasModifiers.None },
     };

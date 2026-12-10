@@ -49,7 +49,7 @@ public sealed class ExportService
     public ExportScene BuildScene(ExportOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        return sceneBuilder.Build(new ExportSceneRequest(editor.Document, editor.SelectedIds, options, AppTheme));
+        return sceneBuilder.Build(new ExportSceneRequest(editor.Document, editor.SelectedIds, options, AppTheme, editor.Settings.TextMetrics));
     }
 
     /// <summary>Writes the scene to the path through a temporary file beside it, so a failed or cancelled export never leaves a partial file; drawing and encoding run off the UI thread.</summary>
@@ -60,13 +60,16 @@ public sealed class ExportService
         ArgumentException.ThrowIfNullOrWhiteSpace(documentName);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         options.EnsureValid();
+
+        // Read on the UI thread, which owns the settings, before the writers move off it.
+        var defaultFamily = editor.Settings.TextMetrics.DefaultFamily;
         return activity.RunAsync(cancellationToken => ExportTempFile.WriteAsync(
             path,
-            (stream, token) => WriteToAsync(scene, options, documentName, stream, token),
+            (stream, token) => WriteToAsync(scene, options, documentName, defaultFamily, stream, token),
             cancellationToken));
     }
 
-    private Task WriteToAsync(ExportScene scene, ExportOptions options, string documentName, Stream stream, CancellationToken cancellationToken)
+    private Task WriteToAsync(ExportScene scene, ExportOptions options, string documentName, string defaultFamily, Stream stream, CancellationToken cancellationToken)
     {
         if (options.FormatInfo.IsRaster)
         {
@@ -79,7 +82,7 @@ public sealed class ExportService
         }
 
         var title = options.Pdf.ResolveTitle(documentName);
-        return Task.Run(() => pdfWriter.WriteAsync(scene, options.Pdf, title, stream, cancellationToken), cancellationToken);
+        return Task.Run(() => pdfWriter.WriteAsync(scene, options.Pdf, title, defaultFamily, stream, cancellationToken), cancellationToken);
     }
 
     private void OnEditorChanged(object? sender, DiagramEditorChangedEventArgs args)

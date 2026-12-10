@@ -6,7 +6,7 @@ using Windows.UI.Text;
 
 namespace CGrapher.App.Export;
 
-/// <summary>Win2D text formats and single-line layouts for export fonts, drawn in the installed canvas family.</summary>
+/// <summary>Win2D text formats and single-line layouts for export fonts, each drawn in the installed family the canvas resolves it to.</summary>
 public sealed class ExportWin2DFonts
 {
     /// <summary>Layout width for text that never wraps, wider than any label (the canvas chips use the same).</summary>

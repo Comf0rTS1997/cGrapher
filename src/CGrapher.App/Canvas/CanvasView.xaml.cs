@@ -224,6 +224,13 @@ public sealed partial class CanvasView : UserControl
         {
             Surface.Invalidate();
         }
+        else if (args.PropertyName is nameof(EditorSettings.DefaultFontFamily) or nameof(EditorSettings.DefaultFontSize))
+        {
+            // The editor already gave the spatial index the new metrics, so labelled wires are filed again on this redraw.
+            resources.ForgetFonts();
+            labelEditor.Refresh(colors);
+            InvalidateScene();
+        }
     }
 
     private void OnActualThemeChanged(FrameworkElement sender, object args)

@@ -1,4 +1,5 @@
 using CGrapher.Core.Export;
+using CGrapher.Core.Model;
 using CGrapher.Core.Palette;
 using CGrapher.Core.Routing;
 
@@ -55,7 +56,7 @@ internal sealed partial class BenchSuite
             }
         }));
         var builder = new ExportSceneBuilder(text);
-        var request = new ExportSceneRequest(document, new HashSet<string>(StringComparer.Ordinal), ExportOptions.DefaultFor(ExportFormat.Png), PaletteTheme.Light);
+        var request = new ExportSceneRequest(document, new HashSet<string>(StringComparer.Ordinal), ExportOptions.DefaultFor(ExportFormat.Png), PaletteTheme.Light, DiagramTextMetrics.Default);
         Add(Samples("export scene build").Repeat(FileWarmup, ExportIterations, () => builder.Build(request)));
     }
 }

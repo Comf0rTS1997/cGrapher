@@ -41,6 +41,7 @@
     <x:Double x:Key="CgDialogContentWidth">452</x:Double>
     <x:Double x:Key="CgSettingsCardSpacing">4</x:Double>
     <x:Double x:Key="CgSettingsComboBoxWidth">190</x:Double>
+    <x:Double x:Key="CgSettingsFontSizeStep">1</x:Double>
     <x:Double x:Key="CgAboutLogoSize">56</x:Double>
     <x:Double x:Key="CgAboutSpacing">20</x:Double>
     <x:Double x:Key="CgAboutNameFontSize">16</x:Double>
@@ -292,6 +293,14 @@
     <!--  Snapshot mode: Mica's solid fallback, themed by the window content it sits in.  -->
     <Style x:Key="ShellSnapshotBackdropStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+    </Style>
+
+    <!--  Settings dialog: a number box lines up with the combo boxes and commits on Enter, focus loss or a spin step.  -->
+    <Style x:Key="ShellSettingsNumberBoxStyle" TargetType="NumberBox">
+        <Setter Property="Width" Value="{StaticResource CgSettingsComboBoxWidth}" />
+        <Setter Property="SmallChange" Value="{StaticResource CgSettingsFontSizeStep}" />
+        <Setter Property="SpinButtonPlacementMode" Value="Compact" />
+        <Setter Property="ValidationMode" Value="InvalidInputOverwritten" />
     </Style>
 
     <!--  About dialog  -->

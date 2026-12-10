@@ -35,8 +35,34 @@ public sealed partial class DiagramEditor
     }
 
     /// <summary>Sets the text colour of selected shapes and wires; null means automatic.</summary>
-    public void SetTextColor(DiagramColor? color) =>
-        UpdateTextStyles(style => new DiagramTextStyle(style.Bold, style.Italic, style.Underline, color));
+    public void SetTextColor(DiagramColor? color) => UpdateTextStyles(style => style with
+    {
+        TextColor = color,
+    });
+
+    /// <summary>Sets the font family of selected shapes and wires; null follows the app default.</summary>
+    public void SetFontFamily(string? family)
+    {
+        if (family is not null && !DiagramTextStyle.IsValidFontFamily(family))
+        {
+            throw new ArgumentException("A font family must not be empty.", nameof(family));
+        }
+
+        UpdateTextStyles(style => style with
+        {
+            FontFamily = family,
+        });
+    }
+
+    /// <summary>Sets the font size of selected shapes and wires, clamped to the font size range; null follows the app default.</summary>
+    public void SetFontSize(double? size)
+    {
+        double? clamped = size is { } value ? DiagramTextStyle.ClampFontSize(value) : null;
+        UpdateTextStyles(style => style with
+        {
+            FontSize = clamped,
+        });
+    }
 
     /// <summary>Turns the format on for every text target unless all already have it, in which case it turns off.</summary>
     public void ToggleTextFormat(DiagramEditorTextFormat format)
@@ -168,9 +194,18 @@ public sealed partial class DiagramEditor
 
     private static DiagramTextStyle WithFormat(DiagramTextStyle style, DiagramEditorTextFormat format, bool on) => format switch
     {
-        DiagramEditorTextFormat.Bold => new DiagramTextStyle(on, style.Italic, style.Underline, style.TextColor),
-        DiagramEditorTextFormat.Italic => new DiagramTextStyle(style.Bold, on, style.Underline, style.TextColor),
-        DiagramEditorTextFormat.Underline => new DiagramTextStyle(style.Bold, style.Italic, on, style.TextColor),
+        DiagramEditorTextFormat.Bold => style with
+        {
+            Bold = on,
+        },
+        DiagramEditorTextFormat.Italic => style with
+        {
+            Italic = on,
+        },
+        DiagramEditorTextFormat.Underline => style with
+        {
+            Underline = on,
+        },
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown text format."),
     };
 }

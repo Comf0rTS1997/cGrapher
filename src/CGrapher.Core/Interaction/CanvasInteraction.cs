@@ -290,7 +290,7 @@ public sealed partial class CanvasInteraction : ICanvasGestureHost, IDisposable
 
     private CanvasCursor CursorFor(CanvasHit hit) => hit.Kind switch
     {
-        CanvasHitKind.CornerHandle => CanvasGestureResize.CursorFor(hit.Corner),
+        CanvasHitKind.CornerHandle or CanvasHitKind.SideHandle => CanvasGestureResize.CursorFor(hit.Sides),
         CanvasHitKind.Port => CanvasCursor.Crosshair,
         CanvasHitKind.WireEnd or CanvasHitKind.SectionTitle or CanvasHitKind.Node => CanvasCursor.Move,
         CanvasHitKind.SectionBody when editor.SelectedIds.Contains(hit.Id) => CanvasCursor.Move,

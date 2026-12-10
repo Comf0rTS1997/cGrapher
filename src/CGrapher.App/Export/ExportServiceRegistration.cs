@@ -17,7 +17,8 @@ public static class ExportServiceRegistration
         services.TryAddSingleton<ExportOptionsSerializer>();
         services.AddSingleton(provider => provider.GetRequiredService<ShellSettingsStore>().LoadExportPreferences());
         services.TryAddSingleton(TimeProvider.System);
-        services.AddSingleton(_ => new ExportPdfFonts(Environment.GetFolderPath(Environment.SpecialFolder.Fonts)));
+        services.AddSingleton<ExportPdfFontLocator>();
+        services.AddSingleton<ExportPdfFonts>();
 
         services.AddSingleton<ExportWin2DFonts>();
         services.AddSingleton<IExportTextLayout, ExportWin2DTextLayout>();

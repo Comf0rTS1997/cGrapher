@@ -50,9 +50,13 @@ internal sealed class CanvasGeometryCache
     public CanvasNodeOutline Draft(DiagramNodeKind kind, double width, double height) =>
         outlines.GetOrCreate(DraftId, new CanvasOutlineKey(kind, width, height), device, CreateOutline);
 
-    /// <summary>Win2D path and arrowheads of a routed wire, rebuilt only when the index routed it again.</summary>
-    public CanvasWireVisual Wire(SpatialWireEntry entry) =>
-        wires.GetOrCreate(entry.Wire.Id, new CanvasWireKey(entry.Wire, entry.Geometry), (device, strokes, labels), CreateWire);
+    /// <summary>Win2D path and arrowheads of a routed wire, rebuilt only when the index routed it again or its label font changed.</summary>
+    public CanvasWireVisual Wire(SpatialWireEntry entry, DiagramTextMetrics metrics)
+    {
+        // Unlabelled wires ignore the fonts, so a new default font rebuilds only the labelled ones.
+        var labelMetrics = entry.Wire.Label.Length == 0 ? null : metrics;
+        return wires.GetOrCreate(entry.Wire.Id, new CanvasWireKey(entry.Wire, entry.Geometry, labelMetrics), (device, strokes, labels), CreateWire);
+    }
 
     /// <summary>World-space rounded rectangle the section clips its contents to.</summary>
     public CanvasGeometry SectionClip(DiagramNode section) =>
@@ -108,9 +112,12 @@ internal sealed class CanvasGeometryCache
         var path = CanvasPathGeometry.Create(device, geometry.Path);
         var arrows = geometry.ArrowHeads.Select(head => ArrowShape(device, head, state.Strokes)).ToArray();
         var dashes = key.Wire.Dashed ? CanvasDashedPieces.Create(device, geometry.Path, key.Wire.Width, state.Strokes) : null;
-        var label = key.Wire.Label.Length == 0 ? (GeoRect?)null : geometry.LabelBox(state.Labels.WireLabelWidth(key.Wire));
+        var label = key.LabelMetrics is { } metrics ? geometry.LabelBox(state.Labels.WireLabelWidth(key.Wire, metrics), LabelHeight(key.Wire, metrics)) : (GeoRect?)null;
         return new CanvasWireVisual(geometry, path, arrows, WireBounds(key, geometry, path, label), dashes);
     }
+
+    // As tall as the label box the spatial index files, which large fonts make taller than the fixed one.
+    private static double LabelHeight(DiagramWire wire, DiagramTextMetrics metrics) => Math.Max(WireGeometry.LabelHeight, metrics.WireChip(wire.TextStyle).Height);
 
     // Covers the halo, the arrow tips past the shortened path and the label chip, for culling.
     private static GeoRect WireBounds(CanvasWireKey key, WireGeometry geometry, CanvasGeometry path, GeoRect? label)
@@ -135,6 +142,6 @@ internal sealed class CanvasGeometryCache
 
     private readonly record struct CanvasOutlineKey(DiagramNodeKind Kind, double Width, double Height);
 
-    // Geometry compares by reference: the spatial index routes a wire again exactly when it or its nodes changed.
-    private readonly record struct CanvasWireKey(DiagramWire Wire, WireGeometry Geometry);
+    // Geometry and metrics compare by reference: the spatial index routes a wire again exactly when it or its nodes changed, and settings replace the metrics on every font change.
+    private readonly record struct CanvasWireKey(DiagramWire Wire, WireGeometry Geometry, DiagramTextMetrics? LabelMetrics);
 }

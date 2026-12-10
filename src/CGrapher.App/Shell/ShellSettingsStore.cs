@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using CGrapher.App.Export;
 using CGrapher.Core.Export;
+using CGrapher.Core.Model;
 using CGrapher.Core.Settings;
 
 namespace CGrapher.App.Shell;
@@ -91,6 +92,10 @@ public sealed partial class ShellSettingsStore
         settings.SnapToGrid = saved.SnapToGrid ?? settings.SnapToGrid;
         settings.SmartGuides = saved.SmartGuides ?? settings.SmartGuides;
         settings.DefaultWireRouting = Defined(saved.DefaultWireRouting) ?? settings.DefaultWireRouting;
+
+        // An empty family keeps the default; the size setting clamps an out-of-range size itself.
+        settings.DefaultFontFamily = DiagramTextStyle.IsValidFontFamily(saved.DefaultFontFamily) ? saved.DefaultFontFamily : settings.DefaultFontFamily;
+        settings.DefaultFontSize = saved.DefaultFontSize is { } size && double.IsFinite(size) ? size : settings.DefaultFontSize;
         settings.MinimapVisible = saved.MinimapVisible ?? settings.MinimapVisible;
         settings.PropertiesPaneVisible = saved.PropertiesPaneVisible ?? settings.PropertiesPaneVisible;
     }
@@ -110,6 +115,8 @@ public sealed partial class ShellSettingsStore
         dto.SnapToGrid = settings.SnapToGrid;
         dto.SmartGuides = settings.SmartGuides;
         dto.DefaultWireRouting = settings.DefaultWireRouting;
+        dto.DefaultFontFamily = settings.DefaultFontFamily;
+        dto.DefaultFontSize = settings.DefaultFontSize;
         dto.MinimapVisible = settings.MinimapVisible;
         dto.PropertiesPaneVisible = settings.PropertiesPaneVisible;
     }

@@ -3,6 +3,7 @@ using CGrapher.Core.Editing;
 using CGrapher.Core.Geometry;
 using CGrapher.Core.Model;
 using CGrapher.Core.Sections;
+using CGrapher.Core.Settings;
 using static CGrapher.Core.Tests.TestDiagrams;
 
 namespace CGrapher.Core.Tests;
@@ -92,6 +93,28 @@ public sealed class SectionsTests
 
         AssertRect(0, 0, 200, 200, editor.Document.GetNode(section.Id).Bounds);
         Assert.Null(editor.Document.GetNode(shape.Id).ParentId);
+    }
+
+    [Fact]
+    public void DraggingASectionSideAdoptsAndReleasesShapes()
+    {
+        var editor = NewEditor();
+        var section = editor.AddNode(DiagramNodeKind.Section, new GeoPoint(240, 160));
+        var inside = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(400, 160));
+        var outside = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(700, 160));
+        Assert.Null(editor.Document.GetNode(outside.Id).ParentId);
+
+        editor.BeginResize(section.Id, GeoSides.East, new GeoPoint(480, 160));
+        editor.UpdateResize(new GeoPoint(800, 160), false, false);
+        editor.EndResize();
+        Assert.Equal(section.Id, editor.Document.GetNode(outside.Id).ParentId);
+        editor.BeginResize(section.Id, GeoSides.East, new GeoPoint(800, 160));
+        editor.UpdateResize(new GeoPoint(300, 160), false, false);
+        editor.EndResize();
+
+        AssertRect(0, 0, 300, 320, editor.Document.GetNode(section.Id).Bounds);
+        Assert.Null(editor.Document.GetNode(inside.Id).ParentId);
+        Assert.Null(editor.Document.GetNode(outside.Id).ParentId);
     }
 
     [Fact]
@@ -217,9 +240,45 @@ public sealed class SectionsTests
         var camera = new CameraState();
         camera.Set(2, new GeoPoint(10, 20));
 
-        AssertRect(18, 28, 280, 24, SectionTitleLayout.ScreenBounds(Section("s", 0, 0, 480, 320), camera)!.Value);
-        AssertRect(18, 28, 64, 24, SectionTitleLayout.ScreenBounds(Section("s", 0, 0, 40, 320), camera)!.Value);
-        Assert.Null(SectionTitleLayout.ScreenBounds(Section("s", 0, 0, 35, 320), camera));
+        var metrics = DiagramTextMetrics.Default;
+
+        AssertRect(18, 28, 280, 24, SectionTitleLayout.ScreenBounds(Section("s", 0, 0, 480, 320), camera, metrics)!.Value);
+        AssertRect(18, 28, 64, 24, SectionTitleLayout.ScreenBounds(Section("s", 0, 0, 40, 320), camera, metrics)!.Value);
+        Assert.Null(SectionTitleLayout.ScreenBounds(Section("s", 0, 0, 35, 320), camera, metrics));
+    }
+
+    [Fact]
+    public void SectionTitleBoxScalesWithTheDefaultFontSize()
+    {
+        var camera = new CameraState();
+        camera.Set(2, new GeoPoint(10, 20));
+        var doubled = new DiagramTextMetrics(DiagramTextMetrics.DefaultFontFamily, 2 * DiagramTextMetrics.DefaultFontSize);
+
+        Assert.Equal(2, SectionTitleLayout.Scale(doubled));
+        AssertRect(18, 28, 560, 48, SectionTitleLayout.ScreenBounds(Section("s", 0, 0, 480, 320), camera, doubled)!.Value);
+        AssertRect(18, 28, 64, 48, SectionTitleLayout.ScreenBounds(Section("s", 0, 0, 40, 320), camera, doubled)!.Value);
+    }
+
+    [Fact]
+    public void WrapHeaderGrowsWithTheTitleBoxSoTheGapUnderTheTitleStays()
+    {
+        var doubled = new DiagramTextMetrics(DiagramTextMetrics.DefaultFontFamily, 2 * DiagramTextMetrics.DefaultFontSize);
+
+        Assert.Equal(SectionMetrics.WrapHeader, SectionMetrics.WrapHeaderFor(DiagramTextMetrics.Default));
+        Assert.Equal(80, SectionMetrics.WrapHeaderFor(doubled));
+    }
+
+    [Fact]
+    public void WrapInSectionLeavesRoomForALargerTitle()
+    {
+        var editor = NewEditor(new EditorSettings { DefaultFontSize = 2 * DiagramTextMetrics.DefaultFontSize });
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(400, 400));
+        var b = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(600, 500));
+
+        editor.Select([a.Id, b.Id]);
+        var section = editor.WrapInSection()!;
+
+        AssertRect(280, 280, 440, 300, section.Bounds);
     }
 
     private static void Drag(DiagramEditor editor, string nodeId, GeoPoint from, GeoPoint to)

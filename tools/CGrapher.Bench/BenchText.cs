@@ -9,13 +9,11 @@ internal sealed class BenchText : ICanvasLabelMeasurer, IExportTextLayout
 {
     private const double CharWidthRatio = .55;
     private const double LineHeightRatio = 1.3;
-    private const double ChipFontSize = 12;
-    private const double ChipPadding = 16;
     private const char LineBreak = '\n';
 
-    public double SectionTitleWidth(DiagramNode section) => Width(section.Label, ChipFontSize) + ChipPadding;
+    public double SectionTitleWidth(DiagramNode section, DiagramTextMetrics metrics) => ChipWidth(section.Label, metrics.SectionChip);
 
-    public double WireLabelWidth(DiagramWire wire) => Width(wire.Label, ChipFontSize) + ChipPadding;
+    public double WireLabelWidth(DiagramWire wire, DiagramTextMetrics metrics) => ChipWidth(wire.Label, metrics.WireChip(wire.TextStyle));
 
     public ExportTextBlock Layout(ExportTextRequest request)
     {
@@ -28,4 +26,6 @@ internal sealed class BenchText : ICanvasLabelMeasurer, IExportTextLayout
     }
 
     private static double Width(string text, double fontSize) => text.Length * fontSize * CharWidthRatio;
+
+    private static double ChipWidth(string text, DiagramTextChip chip) => Width(text, chip.FontSize) + (2 * chip.PaddingX);
 }

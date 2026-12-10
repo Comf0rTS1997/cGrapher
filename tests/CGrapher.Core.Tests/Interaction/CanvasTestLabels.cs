@@ -9,7 +9,7 @@ internal sealed class CanvasTestLabels : ICanvasLabelMeasurer
     public const double CharWidth = 7;
     public const double ChipPadding = 16;
 
-    public double SectionTitleWidth(DiagramNode section) => (section.Label.Length * CharWidth) + ChipPadding;
+    public double SectionTitleWidth(DiagramNode section, DiagramTextMetrics metrics) => (section.Label.Length * CharWidth) + ChipPadding;
 
-    public double WireLabelWidth(DiagramWire wire) => (wire.Label.Length * CharWidth) + ChipPadding;
+    public double WireLabelWidth(DiagramWire wire, DiagramTextMetrics metrics) => (wire.Label.Length * CharWidth) + ChipPadding;
 }

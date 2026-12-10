@@ -58,9 +58,9 @@ internal sealed class CanvasContextMenu(DiagramEditor editor, CanvasViewState vi
 
     /// <summary>Item menu for a node, wire or section (already selected), or the canvas menu for empty space.</summary>
     public MenuFlyout Build(CanvasContextMenuRequestedEventArgs request) =>
-        request.Target == CanvasContextTarget.Canvas ? BuildCanvasMenu(request.WorldPoint) : BuildItemMenu();
+        request.Target == CanvasContextTarget.Canvas ? BuildCanvasMenu(request.WorldPoint) : BuildItemMenu(request);
 
-    private MenuFlyout BuildItemMenu()
+    private MenuFlyout BuildItemMenu(CanvasContextMenuRequestedEventArgs request)
     {
         var nodes = editor.SelectedNodes;
         var single = editor.SelectedIds.Count == 1;
@@ -72,6 +72,13 @@ internal sealed class CanvasContextMenu(DiagramEditor editor, CanvasViewState vi
         menu.Items.Add(new MenuFlyoutSeparator());
         Add(menu, Item.Cut, CutGlyph, true, hasNodes, editor.Cut);
         Add(menu, Item.Copy, CopyGlyph, true, hasNodes, editor.Copy);
+
+        // A section body is a place to paste into, like the canvas around it.
+        if (request.Target == CanvasContextTarget.Section)
+        {
+            Add(menu, Item.Paste, PasteGlyph, true, editor.CanPaste, () => editor.PasteAt(request.WorldPoint));
+        }
+
         Add(menu, Item.Duplicate, DuplicateGlyph, true, hasNodes, editor.Duplicate);
         menu.Items.Add(new MenuFlyoutSeparator());
         Add(menu, Item.WrapInSection, SectionGlyph, true, hasNodes, () => editor.WrapInSection());
@@ -92,7 +99,7 @@ internal sealed class CanvasContextMenu(DiagramEditor editor, CanvasViewState vi
     private MenuFlyout BuildCanvasMenu(GeoPoint world)
     {
         var menu = new MenuFlyout();
-        Add(menu, Item.Paste, PasteGlyph, true, editor.CanPaste, editor.Paste);
+        Add(menu, Item.Paste, PasteGlyph, true, editor.CanPaste, () => editor.PasteAt(world));
         Add(menu, Item.SelectAll, SelectAllGlyph, true, true, editor.SelectAll);
         menu.Items.Add(new MenuFlyoutSeparator());
         Add(menu, Item.AddShape, ShapeGlyph, false, true, () => AddNodeAt(DiagramNodeKind.RoundedRectangle, world));

@@ -30,6 +30,9 @@ public static class HitTestTolerances
     /// <summary>Distance a resize handle sits outside the node corner.</summary>
     public const double HandleOffset = 3;
 
+    /// <summary>Half of the invisible band along each side of a selected node that drags that side.</summary>
+    public const double SideHit = 5;
+
     /// <summary>Radius of the draggable end handles of a selected wire.</summary>
     public const double WireEndRadius = 5;
 

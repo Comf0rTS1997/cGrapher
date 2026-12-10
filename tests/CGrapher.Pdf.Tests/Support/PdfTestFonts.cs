@@ -37,6 +37,18 @@ internal static class PdfTestFonts
 
     public static byte[] Synthetic(PdfTestFontOptions options)
     {
+        var builder = new PdfSfntBuilder();
+        foreach (var (tag, table) in SyntheticTables(options))
+        {
+            builder.Add(tag, table);
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>The synthetic font's tables by tag, as a font face hands them out, without the omitted one.</summary>
+    public static Dictionary<string, byte[]> SyntheticTables(PdfTestFontOptions options)
+    {
         var glyphCount = options.WithEmoji ? 4 : 3;
         var (glyf, loca) = Glyphs(glyphCount);
         var characters = new Dictionary<int, ushort> { ['A'] = SquareGlyph, ['B'] = CompositeGlyph };
@@ -58,13 +70,12 @@ internal static class PdfTestFonts
             ["post"] = PostScript(),
             ["OS/2"] = Os2(options.FsType),
         };
-        var builder = new PdfSfntBuilder();
-        foreach (var (tag, table) in tables.Where(table => table.Key != options.OmittedTable))
+        if (options.OmittedTable is { } omitted)
         {
-            builder.Add(tag, table);
+            tables.Remove(omitted);
         }
 
-        return builder.Build();
+        return tables;
     }
 
     private static (byte[] Glyf, byte[] Loca) Glyphs(int glyphCount)

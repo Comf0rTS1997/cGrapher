@@ -173,7 +173,7 @@ public sealed partial class CanvasInteraction
         var toggle = input.HasToggleModifier;
         return hit.Kind switch
         {
-            CanvasHitKind.CornerHandle => new CanvasGestureResize(gestures, hit.Id, hit.Corner, world),
+            CanvasHitKind.CornerHandle or CanvasHitKind.SideHandle => new CanvasGestureResize(gestures, hit.Id, hit.Sides, world),
             CanvasHitKind.WireEnd => new CanvasGestureReconnect(gestures, hit.Id, hit.WireEnd, world),
             CanvasHitKind.SectionTitle or CanvasHitKind.Node => new CanvasGestureMove(gestures, hit.Id, world, toggle),
             CanvasHitKind.Port => new CanvasGestureConnect(gestures, new DiagramWireEnd.Attached(hit.Id, hit.Port), world),
@@ -202,7 +202,7 @@ public sealed partial class CanvasInteraction
     private bool TryDoubleClick(GeoPoint world, GeoPoint screen)
     {
         // Selection handles keep their drag behaviour, so a quick second press on one resizes or reconnects as usual.
-        if (Tool == EditorTool.Select && hits.IsOnSelectionHandle(world))
+        if (Tool == EditorTool.Select && hits.IsOnSelectionHandle(world, screen))
         {
             return false;
         }

@@ -66,6 +66,15 @@ public sealed partial class CanvasView
         trace.Write(CanvasInputTraceText.PointerArea, $"cancel id={pointerId}");
     }
 
+    // Handled keys never reach the window shortcuts, so the modifiers read for the key show why a shortcut did not run.
+    private void TraceKey(CanvasKey key, CanvasModifiers modifiers, bool handled)
+    {
+        if (trace.IsEnabled)
+        {
+            trace.Write(CanvasInputTraceText.KeyArea, $"down {key} modifiers={modifiers} handled={handled}");
+        }
+    }
+
     private string HeldPointer() => gesturePointerId is { } id ? id.ToString(CultureInfo.InvariantCulture) : TraceNone;
 
     private void OnDoubleClickJudged(object? sender, CanvasDoubleClickDecision decision)

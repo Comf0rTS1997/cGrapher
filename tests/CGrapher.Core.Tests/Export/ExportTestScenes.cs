@@ -30,8 +30,11 @@ internal static class ExportTestScenes
 
     public static ExportScene Build(DiagramDocument document, ExportOptions options) => Build(document, noSelection, options, PaletteTheme.Light);
 
+    public static ExportScene Build(DiagramDocument document, ExportOptions options, DiagramTextMetrics textMetrics) =>
+        new ExportSceneBuilder(new ExportTestTextLayout()).Build(new ExportSceneRequest(document, noSelection, options, PaletteTheme.Light, textMetrics));
+
     public static ExportScene Build(DiagramDocument document, IReadOnlySet<string> selectedIds, ExportOptions options, PaletteTheme appTheme) =>
-        new ExportSceneBuilder(new ExportTestTextLayout()).Build(new ExportSceneRequest(document, selectedIds, options, appTheme));
+        new ExportSceneBuilder(new ExportTestTextLayout()).Build(new ExportSceneRequest(document, selectedIds, options, appTheme, DiagramTextMetrics.Default));
 
     /// <summary>Adds a 64 × 32 PNG to the document's image store.</summary>
     public static void AddImage(DiagramDocument document) =>

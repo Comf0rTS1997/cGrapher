@@ -26,7 +26,7 @@ public sealed partial class ExportSceneBuilder
         var camera = new CameraState();
         foreach (var section in sections)
         {
-            if (SectionTitleLayout.ScreenBounds(section, camera) is { } box)
+            if (SectionTitleLayout.ScreenBounds(section, camera, context.TextMetrics) is { } box)
             {
                 AddSectionTitle(output, context, section, box);
             }
@@ -37,10 +37,11 @@ public sealed partial class ExportSceneBuilder
     private void AddSectionTitle(List<ExportPrimitive> output, ExportSceneContext context, DiagramNode section, GeoRect box)
     {
         var title = section.Label.Length > 0 ? section.Label : Metrics.UntitledSection;
-        var font = new ExportFont(Metrics.FontFamily, Metrics.ChipFontSize, ExportFont.SemiBoldWeight, false, false);
+        var chipMetrics = context.TextMetrics.SectionChip;
+        var font = new ExportFont(context.TextMetrics.FamilyOf(section), chipMetrics.FontSize, ExportFont.SemiBoldWeight, false, false);
         var natural = LayoutText(new ExportTextRequest(title, font, double.PositiveInfinity, ExportTextWrapping.NoWrap));
-        var padding = Metrics.SectionChipPaddingX;
-        var height = Metrics.SectionChipHeight;
+        var padding = chipMetrics.PaddingX;
+        var height = chipMetrics.Height;
         var trimmed = natural.Width + (2 * padding) > box.Width;
         var rect = new GeoRect(box.X, box.Y + ((box.Height - height) * Half), trimmed ? box.Width : natural.Width + (2 * padding), height);
         var textWidth = rect.Width - (2 * padding);

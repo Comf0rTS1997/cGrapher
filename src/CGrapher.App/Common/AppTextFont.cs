@@ -14,21 +14,36 @@ public sealed class AppTextFont
     // Family names are compared in English so a localized font list still finds the preferred family.
     private const string FamilyNameLocale = "en-us";
 
-    private readonly Lazy<string> familyName = new(ResolveInstalledFamily);
+    private readonly Lazy<HashSet<string>> installedFamilies = new(ReadInstalledFamilies);
+    private readonly Lazy<string> familyName;
+
+    public AppTextFont()
+    {
+        familyName = new Lazy<string>(ResolveInstalledFamily);
+    }
 
     /// <summary>Gets the installed family to put in Win2D text formats.</summary>
     public string FamilyName => familyName.Value;
 
-    /// <summary>Maps a requested family to the one to draw with: the design family resolves to the installed one, others pass through.</summary>
+    /// <summary>Maps a requested family to the one to draw with: the design family and families that are not installed resolve to the app's family, others pass through.</summary>
     public string Resolve(string requestedFamily)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(requestedFamily);
-        return string.Equals(requestedFamily, PreferredFamily, StringComparison.OrdinalIgnoreCase) ? FamilyName : requestedFamily;
+        if (string.Equals(requestedFamily, PreferredFamily, StringComparison.OrdinalIgnoreCase))
+        {
+            return FamilyName;
+        }
+
+        return installedFamilies.Value.Contains(requestedFamily) ? requestedFamily : FamilyName;
     }
 
-    private static string ResolveInstalledFamily()
+    // A file from another machine may name a family this one lacks; drawing it in the app's family keeps the canvas and every export alike.
+    private static HashSet<string> ReadInstalledFamilies()
     {
-        var installed = CanvasTextFormat.GetSystemFontFamilies(new[] { FamilyNameLocale });
-        return installed.Contains(PreferredFamily, StringComparer.OrdinalIgnoreCase) ? PreferredFamily : FallbackFamily;
+        var families = new HashSet<string>(CanvasTextFormat.GetSystemFontFamilies(new[] { FamilyNameLocale }), StringComparer.OrdinalIgnoreCase);
+        families.UnionWith(CanvasTextFormat.GetSystemFontFamilies());
+        return families;
     }
+
+    private string ResolveInstalledFamily() => installedFamilies.Value.Contains(PreferredFamily) ? PreferredFamily : FallbackFamily;
 }

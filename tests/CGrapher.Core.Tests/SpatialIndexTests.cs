@@ -2,6 +2,7 @@ using CGrapher.Core.Editing;
 using CGrapher.Core.Geometry;
 using CGrapher.Core.Model;
 using CGrapher.Core.Routing;
+using CGrapher.Core.Settings;
 using CGrapher.Core.Spatial;
 using static CGrapher.Core.Tests.TestDiagrams;
 
@@ -179,6 +180,62 @@ public sealed class SpatialIndexTests
         Assert.Same(before[0].Geometry, after[0].Geometry);
         Assert.Same(before[1], after[1]);
         Assert.Equal([before[0], after[0]], reported);
+    }
+
+    [Fact]
+    public void LabelsAreMeasuredWithTheIndexTextMetricsAndRefiledWhenTheyChange()
+    {
+        var document = Document([Rect("a", 0, 0, 100, 50), Rect("b", 600, 0, 100, 50)]);
+        document.AddWire(Wire("labelled", Attached("a"), Attached("b")) with { Label = "label" });
+        document.AddWire(Wire("sized", Attached("b"), Attached("a")) with { Label = "label", TextStyle = DiagramTextStyle.Plain with { FontSize = 30 } });
+        var index = new SpatialIndex(document);
+        var labels = new FontWidthLabels();
+        index.UseLabelMeasurer(labels);
+        Assert.Same(DiagramTextMetrics.Default, index.TextMetrics);
+        var before = index.Wires.ToArray();
+        var larger = new DiagramTextMetrics(DiagramTextMetrics.DefaultFontFamily, 28);
+
+        index.UseTextMetrics(larger);
+        var after = index.Wires.ToArray();
+
+        Assert.Same(larger, index.TextMetrics);
+        Assert.Same(larger, labels.LastMetrics);
+        Assert.Equal([12d, 30, 24, 30], labels.FontSizes);
+        Assert.NotSame(before[0], after[0]);
+        Assert.Same(before[0].Geometry, after[0].Geometry);
+        index.UseTextMetrics(larger);
+        _ = index.Wires;
+        Assert.Equal(4, labels.FontSizes.Count);
+    }
+
+    [Fact]
+    public void ChipsTallerThanTheLabelBoxAreFiledAtTheirHeight()
+    {
+        var document = Document([Rect("a", 0, 0, 100, 50), Rect("b", 600, 0, 100, 50)]);
+        document.AddWire(Wire("w1", Attached("a", DiagramPortSide.East), Attached("b", DiagramPortSide.West)) with { Label = "label", Routing = DiagramRouting.Straight });
+        var index = new SpatialIndex(document);
+        var anchor = index.FindWire("w1")!.Geometry.LabelAnchor;
+        var belowLabelBox = new GeoRect(anchor.X - 1, anchor.Y + 32, 2, 2);
+        Assert.Empty(index.WiresIntersecting(belowLabelBox));
+
+        document.ReplaceWire(document.GetWire("w1").WithTextStyle(DiagramTextStyle.Plain with { FontSize = 48 }));
+
+        Assert.Equal(["w1"], index.WiresIntersecting(belowLabelBox).Select(entry => entry.Wire.Id));
+    }
+
+    [Fact]
+    public void TheEditorHandsDefaultFontChangesToItsIndex()
+    {
+        var settings = new EditorSettings();
+        var editor = NewEditor(settings);
+        Assert.Same(settings.TextMetrics, editor.Spatial.TextMetrics);
+
+        settings.DefaultFontSize = 20;
+        Assert.Same(settings.TextMetrics, editor.Spatial.TextMetrics);
+        settings.DefaultFontFamily = "Georgia";
+
+        Assert.Same(settings.TextMetrics, editor.Spatial.TextMetrics);
+        Assert.Equal(("Georgia", 20d), (editor.Spatial.TextMetrics.DefaultFamily, editor.Spatial.TextMetrics.DefaultSize));
     }
 
     [Fact]
@@ -526,6 +583,21 @@ public sealed class SpatialIndexTests
 
     private sealed class FixedWidthLabels(double width) : IWireLabelMeasurer
     {
-        public double WireLabelWidth(DiagramWire wire) => width;
+        public double WireLabelWidth(DiagramWire wire, DiagramTextMetrics metrics) => width;
+    }
+
+    private sealed class FontWidthLabels : IWireLabelMeasurer
+    {
+        public List<double> FontSizes { get; } = [];
+
+        public DiagramTextMetrics? LastMetrics { get; private set; }
+
+        public double WireLabelWidth(DiagramWire wire, DiagramTextMetrics metrics)
+        {
+            LastMetrics = metrics;
+            var chip = metrics.WireChip(wire.TextStyle);
+            FontSizes.Add(chip.FontSize);
+            return (wire.Label.Length * chip.FontSize) + (2 * chip.PaddingX);
+        }
     }
 }

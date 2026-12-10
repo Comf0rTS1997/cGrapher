@@ -78,6 +78,8 @@ internal static class DiagramFileWriter
         Italic = style.Italic,
         Underline = style.Underline,
         TextColor = style.TextColor?.ToString(),
+        FontFamily = style.FontFamily,
+        FontSize = style.FontSize,
     };
 
     private static DiagramFileImageDto WriteImage(DiagramImage image) => new()

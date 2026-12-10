@@ -30,6 +30,8 @@ public sealed partial class CanvasSurfaceHost : Grid
         CanvasCursor.Grabbing => InputSystemCursorShape.SizeAll,
         CanvasCursor.ResizeNorthwestSoutheast => InputSystemCursorShape.SizeNorthwestSoutheast,
         CanvasCursor.ResizeNortheastSouthwest => InputSystemCursorShape.SizeNortheastSouthwest,
+        CanvasCursor.ResizeWestEast => InputSystemCursorShape.SizeWestEast,
+        CanvasCursor.ResizeNorthSouth => InputSystemCursorShape.SizeNorthSouth,
         CanvasCursor.Hand => InputSystemCursorShape.Hand,
         _ => throw new ArgumentOutOfRangeException(nameof(cursor), cursor, "Unknown canvas cursor."),
     };

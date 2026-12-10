@@ -118,8 +118,7 @@ public sealed partial class ExportSceneBuilder
     private ExportTextPrimitive NodeLabel(ExportSceneContext context, DiagramNode node)
     {
         var box = ShapeLayout.LabelBox(node).Offset(node.X, node.Y);
-        var size = node.Kind == DiagramNodeKind.Text ? Metrics.TextNodeFontSize : Metrics.ShapeFontSize;
-        var font = LabelFont(size, node.TextStyle);
+        var font = LabelFont(context.TextMetrics.FamilyOf(node), context.TextMetrics.SizeOf(node), node.TextStyle);
         var block = LayoutText(new ExportTextRequest(node.Label, font, box.Width, ExportTextWrapping.Wrap));
         var isCaption = node.ImageId is not null && node.ImageMode == DiagramImageMode.Fill;
         var top = isCaption ? box.Y : box.Y + ((box.Height - block.Height) * Half);

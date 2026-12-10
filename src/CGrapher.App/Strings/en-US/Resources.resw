@@ -780,11 +780,38 @@
   <data name="PropertiesEndArrowSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>End arrow</value>
   </data>
-  <data name="PropertiesFillColorHeading.Text" xml:space="preserve">
-    <value>Fill color</value>
+  <data name="PropertiesFillHeading.Text" xml:space="preserve">
+    <value>Fill</value>
   </data>
   <data name="PropertiesFontColorField.Text" xml:space="preserve">
     <value>Font color</value>
+  </data>
+  <data name="PropertiesFontDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="PropertiesFontDefaultFormat" xml:space="preserve">
+    <value>Default ({0})</value>
+  </data>
+  <data name="PropertiesFontFamilyBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Font family</value>
+  </data>
+  <data name="PropertiesFontFamilyField.Text" xml:space="preserve">
+    <value>Family</value>
+  </data>
+  <data name="PropertiesFontHeading.Text" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="PropertiesFontMixed" xml:space="preserve">
+    <value>Mixed</value>
+  </data>
+  <data name="PropertiesFontSizeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Font size</value>
+  </data>
+  <data name="PropertiesFontSizeBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Clear the box to use the default size</value>
+  </data>
+  <data name="PropertiesFontSizeField.Text" xml:space="preserve">
+    <value>Size</value>
   </data>
   <data name="PropertiesGuidesCard.Header" xml:space="preserve">
     <value>Align to edges</value>
@@ -918,7 +945,7 @@
   <data name="PropertiesSectionSubtitle" xml:space="preserve">
     <value>Section · {0} inside</value>
   </data>
-  <data name="PropertiesShapeHeading.Text" xml:space="preserve">
+  <data name="PropertiesShapeField.Text" xml:space="preserve">
     <value>Shape</value>
   </data>
   <data name="PropertiesShapeInSection" xml:space="preserve">
@@ -1160,6 +1187,24 @@
   </data>
   <data name="ShellSaveFailedTitle" xml:space="preserve">
     <value>Couldn't save “{0}”</value>
+  </data>
+  <data name="ShellSettingsFontFamilyBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Default font</value>
+  </data>
+  <data name="ShellSettingsFontFamilyCard.Description" xml:space="preserve">
+    <value>For labels without their own font</value>
+  </data>
+  <data name="ShellSettingsFontFamilyCard.Header" xml:space="preserve">
+    <value>Default font</value>
+  </data>
+  <data name="ShellSettingsFontSizeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Default font size</value>
+  </data>
+  <data name="ShellSettingsFontSizeCard.Description" xml:space="preserve">
+    <value>Shape labels; other text scales</value>
+  </data>
+  <data name="ShellSettingsFontSizeCard.Header" xml:space="preserve">
+    <value>Default font size</value>
   </data>
   <data name="ShellSettingsThemeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>App theme</value>

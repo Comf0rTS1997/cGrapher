@@ -206,7 +206,9 @@ public sealed partial class CanvasView
             return;
         }
 
-        args.Handled = interaction.KeyDown(key, CurrentModifiers());
+        var modifiers = CurrentModifiers();
+        args.Handled = interaction.KeyDown(key, modifiers);
+        TraceKey(key, modifiers, args.Handled);
     }
 
     private void OnSurfaceKeyUp(object sender, KeyRoutedEventArgs args)

@@ -25,13 +25,16 @@ public sealed partial class ShellSettingsViewModel : ObservableObject
 
     private readonly EditorSettings settings;
 
-    public ShellSettingsViewModel(EditorSettings settings, AppStrings strings)
+    public ShellSettingsViewModel(EditorSettings settings, AppStrings strings, ShellSettingsFontViewModel font)
     {
         this.settings = settings;
+        Font = font;
         ThemeOptions = themes.Select(option => strings.Get(option.LabelKey)).ToArray();
         WheelModeOptions = wheelModes.Select(option => strings.Get(option.LabelKey)).ToArray();
         settings.PropertyChanged += OnSettingsChanged;
     }
+
+    public ShellSettingsFontViewModel Font { get; }
 
     public IReadOnlyList<string> ThemeOptions { get; }
 

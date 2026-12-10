@@ -101,7 +101,7 @@ internal sealed partial class CanvasBenchmark
     private void RenderFrame(CanvasBenchmarkTimings timings, double inputMs)
     {
         var start = Stopwatch.GetTimestamp();
-        var frame = new CanvasFrame(camera, interaction.GetOverlay(), colors, scene.SectionsByDepth, editor.SelectedIds, true, dpi);
+        var frame = new CanvasFrame(camera, interaction.GetOverlay(), colors, scene.SectionsByDepth, editor.SelectedIds, true, dpi, editor.Settings.TextMetrics);
         double drawMs;
         using (var session = target.CreateDrawingSession())
         {

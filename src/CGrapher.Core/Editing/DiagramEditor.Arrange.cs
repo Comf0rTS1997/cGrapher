@@ -91,7 +91,7 @@ public sealed partial class DiagramEditor
 
         var content = GeoRect.Union(roots.Select(root => root.Bounds))!.Value;
         var x = Snap(content.X - SectionMetrics.WrapPadding);
-        var y = Snap(content.Y - SectionMetrics.WrapHeader);
+        var y = Snap(content.Y - SectionMetrics.WrapHeaderFor(settings.TextMetrics));
         var bounds = new GeoRect(x, y, Snap(content.Right + SectionMetrics.WrapPadding) - x, Snap(content.Bottom + SectionMetrics.WrapPadding) - y);
         var section = CreateNode(DiagramNodeKind.Section, bounds, DiagramColor.Gray).WithParent(parentId);
         Document.AddNode(section);

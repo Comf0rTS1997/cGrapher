@@ -26,12 +26,13 @@ public sealed partial class ExportSceneBuilder
         ArgumentNullException.ThrowIfNull(request.Document);
         ArgumentNullException.ThrowIfNull(request.SelectedIds);
         ArgumentNullException.ThrowIfNull(request.Options);
+        ArgumentNullException.ThrowIfNull(request.TextMetrics);
         request.Options.EnsureValid();
         var common = request.Options.Common;
         var colors = ExportSceneColors.For(common.ResolveTheme(request.AppTheme));
         var background = request.Options.ResolveBackground(colors);
         var content = ExportSelection.Resolve(request.Document, common.Scope, request.SelectedIds);
-        var drawn = Draw(new ExportSceneContext(request.Document, colors, background ?? colors.Background), content);
+        var drawn = Draw(new ExportSceneContext(request.Document, colors, background ?? colors.Background, request.TextMetrics), content);
         var contentBounds = ContentBounds(drawn, content);
         var area = ExportGeometry.SnapOut(contentBounds.Inflate(common.Padding));
         var exportArea = new GeoRect(0, 0, area.Width, area.Height);
@@ -80,8 +81,8 @@ public sealed partial class ExportSceneBuilder
         colors.GridMajorDot,
         outputScale);
 
-    private static ExportFont LabelFont(double size, DiagramTextStyle style) =>
-        new(Metrics.FontFamily, size, style.Bold ? ExportFont.SemiBoldWeight : ExportFont.NormalWeight, style.Italic, style.Underline);
+    private static ExportFont LabelFont(string family, double size, DiagramTextStyle style) =>
+        new(family, size, style.Bold ? ExportFont.SemiBoldWeight : ExportFont.NormalWeight, style.Italic, style.Underline);
 
     private static ExportColor TextColor(DiagramColor? textColor, ExportColor automatic, PaletteTheme theme) =>
         PaletteResolver.TextColor(textColor, theme) is { } rgb ? ExportColor.FromRgb(rgb) : automatic;

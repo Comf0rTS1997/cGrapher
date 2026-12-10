@@ -17,13 +17,13 @@ internal sealed class CanvasDeviceResources
 
     private CanvasDevice device;
 
-    /// <summary>Diagram text is laid out in the font family the app resolved as installed.</summary>
+    /// <summary>Diagram text families resolve through the app font, so the design family maps to the installed one.</summary>
     public CanvasDeviceResources(AppTextFont textFont)
     {
         ArgumentNullException.ThrowIfNull(textFont);
         // CanvasControl draws on the shared device by default, so measuring can start before the first frame.
         device = CanvasDevice.GetSharedDevice();
-        Text = new CanvasTextCache(device, textFont.FamilyName);
+        Text = new CanvasTextCache(device, textFont);
         Geometry = new CanvasGeometryCache(device, Strokes, Text);
         Images = new CanvasImageCache(device);
     }
@@ -59,6 +59,12 @@ internal sealed class CanvasDeviceResources
         Geometry.Clear();
         Text.Clear();
         Images.Clear();
+    }
+
+    /// <summary>The default font changed; wire geometry follows on its own because its key holds the fonts.</summary>
+    public void ForgetFonts()
+    {
+        Text.ForgetFonts();
     }
 
     /// <summary>Drops cached resources of deleted objects once the caches outgrow the document.</summary>

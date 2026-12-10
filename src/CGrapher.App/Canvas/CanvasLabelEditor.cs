@@ -19,7 +19,7 @@ namespace CGrapher.App.Canvas;
 /// <summary>In-place text box over a node label, wire label chip or section title; typing updates the label live.</summary>
 internal sealed class CanvasLabelEditor
 {
-    // The title editor never gets narrower than this, even on a small section.
+    // The title editor never gets narrower than this at the design title size, even on a small section.
     private const double SectionTitleMinWidth = 120;
     private const double Unscaled = 1;
 
@@ -35,21 +35,22 @@ internal sealed class CanvasLabelEditor
     private readonly Style shapeStyle;
     private readonly Style wireStyle;
     private readonly Style sectionStyle;
-    private readonly FontFamily fontFamily;
+    private readonly AppTextFont textFont;
     private readonly AppInputTrace trace;
     private LabelTarget? target;
+    private FontFamily? fontFamily;
     private string shownLabel = string.Empty;
     private bool edited;
 
     // Only a box this edit has focused can lose focus, so a late LostFocus from an earlier edit never closes it.
     private bool focusedOnce;
 
-    /// <summary>The editor shows text in the same installed family the canvas draws labels in.</summary>
+    /// <summary>The editor shows text in the same installed family the canvas draws each label in.</summary>
     public CanvasLabelEditor(DiagramEditor editor, CameraState camera, CanvasLabelEditorParts parts, AppTextFont textFont, AppInputTrace trace)
     {
         ArgumentNullException.ThrowIfNull(textFont);
         this.editor = editor;
-        fontFamily = new FontFamily(textFont.FamilyName);
+        this.textFont = textFont;
         this.camera = camera;
         this.trace = trace;
         frame = parts.Frame;
@@ -171,7 +172,7 @@ internal sealed class CanvasLabelEditor
 
         if (editor.Document.FindWire(current.Id) is { } wire)
         {
-            var label = editor.GetWireGeometry(wire).LabelBounds;
+            var label = editor.GetWireGeometry(wire).LabelBounds(editor.Settings.TextMetrics.WireChip(wire.TextStyle));
             Place(label.Width, label.Height, camera.WorldToScreen(label.TopLeft), camera.Zoom);
             return;
         }
@@ -233,10 +234,12 @@ internal sealed class CanvasLabelEditor
     // Section titles live in screen space at a constant size, left-aligned in the title slot.
     private void PlaceSectionTitle(DiagramNode section)
     {
+        var metrics = editor.Settings.TextMetrics;
         var origin = camera.WorldToScreen(section.Bounds.TopLeft);
         var inset = SectionTitleLayout.Inset;
-        var width = Math.Clamp((section.Width * camera.Zoom) - (2 * inset), SectionTitleMinWidth, SectionTitleLayout.MaxWidth);
-        Place(width, SectionTitleLayout.Height, new GeoPoint(origin.X + inset, origin.Y + inset), Unscaled);
+        var minWidth = SectionTitleMinWidth * SectionTitleLayout.Scale(metrics);
+        var width = Math.Clamp((section.Width * camera.Zoom) - (2 * inset), minWidth, SectionTitleLayout.MaxWidth(metrics));
+        Place(width, SectionTitleLayout.Height(metrics), new GeoPoint(origin.X + inset, origin.Y + inset), Unscaled);
     }
 
     private void Place(double width, double height, GeoPoint screen, double scale)
@@ -262,12 +265,14 @@ internal sealed class CanvasLabelEditor
             return;
         }
 
+        var metrics = editor.Settings.TextMetrics;
         var isSection = current.Kind == CanvasLabelTargetKind.Section;
-        box.FontFamily = fontFamily;
-        box.FontSize = node is { IsSection: false } ? CanvasTextStyles.FontSizeOf(node) : CanvasTextStyles.ChipFontSize;
+        box.FontFamily = FontFamilyOf(node is null ? metrics.FamilyOf(style) : metrics.FamilyOf(node));
+        box.FontSize = node is null ? metrics.WireChip(style).FontSize : metrics.SizeOf(node);
         box.FontWeight = CanvasTextStyles.Weight(isSection || style.Bold);
         box.FontStyle = CanvasTextStyles.Style(!isSection && style.Italic);
         box.VerticalAlignment = node is not null && CanvasTextStyles.IsCaption(node) ? VerticalAlignment.Top : VerticalAlignment.Center;
+        ApplyChipBox(ChipOf(current.Kind, style, metrics));
         if (!isSection && PaletteTextColor(style, colors) is { } brush)
         {
             box.Foreground = brush;
@@ -275,6 +280,39 @@ internal sealed class CanvasLabelEditor
         }
 
         box.ClearValue(Control.ForegroundProperty);
+    }
+
+    private static DiagramTextChip? ChipOf(CanvasLabelTargetKind kind, DiagramTextStyle style, DiagramTextMetrics metrics) => kind switch
+    {
+        CanvasLabelTargetKind.Wire => metrics.WireChip(style),
+        CanvasLabelTargetKind.Section => metrics.SectionChip,
+        _ => null,
+    };
+
+    // Chip editors grow with their chip font like the chip they cover; shape editors keep their style's box.
+    private void ApplyChipBox(DiagramTextChip? chip)
+    {
+        if (chip is not { } chipMetrics)
+        {
+            box.ClearValue(FrameworkElement.MinHeightProperty);
+            box.ClearValue(Control.PaddingProperty);
+            return;
+        }
+
+        box.MinHeight = chipMetrics.Height;
+        box.Padding = new Thickness(chipMetrics.PaddingX, 0, chipMetrics.PaddingX, 0);
+    }
+
+    // The family object is kept while labels share a family, so refreshing an open editor allocates nothing.
+    private FontFamily FontFamilyOf(string family)
+    {
+        var resolved = textFont.Resolve(family);
+        if (fontFamily is null || !string.Equals(fontFamily.Source, resolved, StringComparison.Ordinal))
+        {
+            fontFamily = new FontFamily(resolved);
+        }
+
+        return fontFamily;
     }
 
     private static SolidColorBrush? PaletteTextColor(DiagramTextStyle style, CanvasColors colors) =>

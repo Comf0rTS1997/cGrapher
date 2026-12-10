@@ -93,6 +93,26 @@ public sealed class CanvasHoverCacheTests
     }
 
     [Fact]
+    public void HoverFollowsTheChipHeightOfAWireWithItsOwnFontSize()
+    {
+        var rig = new CanvasTestRig();
+        var a = rig.AddRect(0, 0, 100, 50);
+        var b = rig.AddRect(0, 300, 100, 50);
+        var wire = rig.AddWire(a, DiagramPortSide.South, b, DiagramPortSide.North);
+        rig.Editor.SetLabel(wire, new string('x', 10));
+        var anchor = rig.Editor.Spatial.FindWire(wire)!.Geometry.LabelAnchor;
+        rig.Move(anchor.X + 35, anchor.Y + 15.5);
+        Assert.Null(rig.Canvas.GetOverlay().HoverWireId);
+
+        rig.Editor.Select(wire);
+        rig.Editor.SetFontSize(24);
+        rig.Editor.ClearSelection();
+        rig.Move(anchor.X + 35, anchor.Y + 15);
+
+        Assert.Equal(wire, rig.Canvas.GetOverlay().HoverWireId);
+    }
+
+    [Fact]
     public void DisposingTheCanvasHandsTheIndexBackItsFixedLabelBox()
     {
         var rig = new CanvasTestRig();

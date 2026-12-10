@@ -15,6 +15,25 @@
 
     <StackPanel>
         <StackPanel Style="{StaticResource CgPropertiesFieldStyle}">
+            <TextBlock x:Uid="PropertiesFontFamilyField" Style="{StaticResource CgPropertiesFieldLabelStyle}" />
+            <ComboBox
+                x:Uid="PropertiesFontFamilyBox"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{x:Bind TextStyle.Font.FamilyOptions, Mode=OneWay}"
+                PlaceholderText="{x:Bind TextStyle.Font.FamilyPlaceholder, Mode=OneWay}"
+                SelectedIndex="{x:Bind TextStyle.Font.FamilyIndex, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Style="{StaticResource CgPropertiesFieldStyle}">
+            <TextBlock x:Uid="PropertiesFontSizeField" Style="{StaticResource CgPropertiesFieldLabelStyle}" />
+            <NumberBox
+                x:Uid="PropertiesFontSizeBox"
+                Maximum="{x:Bind TextStyle.Font.MaxFontSize, Mode=OneWay}"
+                Minimum="{x:Bind TextStyle.Font.MinFontSize, Mode=OneWay}"
+                PlaceholderText="{x:Bind TextStyle.Font.SizePlaceholder, Mode=OneWay}"
+                Style="{StaticResource CgPropertiesFontSizeBoxStyle}"
+                Value="{x:Bind TextStyle.Font.FontSize, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Style="{StaticResource CgPropertiesFieldStyle}">
             <TextBlock x:Uid="PropertiesStyleField" Style="{StaticResource CgPropertiesFieldLabelStyle}" />
             <StackPanel Orientation="Horizontal" Spacing="{StaticResource CgPropertiesFormatSpacing}">
                 <ToggleButton

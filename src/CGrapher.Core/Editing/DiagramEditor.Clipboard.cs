@@ -44,7 +44,21 @@ public sealed partial class DiagramEditor
         }
 
         pasteCount++;
-        PasteContent(clipboard, PasteOffset * pasteCount);
+        var offset = PasteOffset * pasteCount;
+        PasteContent(clipboard, new GeoPoint(offset, offset));
+    }
+
+    /// <summary>Pastes centred on the point, snapped to the grid, so a context menu paste lands where it was asked for, inside a section there too.</summary>
+    public void PasteAt(GeoPoint center)
+    {
+        SettleLiveEdits();
+        if (clipboard is null || GeoRect.Union(clipboard.Nodes.Select(node => node.Bounds)) is not { } bounds)
+        {
+            return;
+        }
+
+        var shift = center - bounds.Center;
+        PasteContent(clipboard, new GeoPoint(Snap(shift.X), Snap(shift.Y)));
     }
 
     /// <summary>Copy and paste in one step without touching the clipboard.</summary>
@@ -53,7 +67,7 @@ public sealed partial class DiagramEditor
         SettleLiveEdits();
         if (CaptureSelection() is { } content)
         {
-            PasteContent(content, PasteOffset);
+            PasteContent(content, new GeoPoint(PasteOffset, PasteOffset));
         }
     }
 
@@ -78,7 +92,7 @@ public sealed partial class DiagramEditor
         return new ClipboardContent(nodes, wires, images);
     }
 
-    private void PasteContent(ClipboardContent content, double offset)
+    private void PasteContent(ClipboardContent content, GeoPoint offset)
     {
         var imageIds = ImportImages(content.Images);
         var nodeIds = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -96,7 +110,7 @@ public sealed partial class DiagramEditor
             {
                 Id = nodeIds[node.Id],
                 ParentId = parentId,
-            }).Translate(offset, offset).WithImage(imageId, node.ImageMode));
+            }).Translate(offset.X, offset.Y).WithImage(imageId, node.ImageMode));
             if (parentId is null)
             {
                 roots.Add(nodeIds[node.Id]);
@@ -142,10 +156,10 @@ public sealed partial class DiagramEditor
     private static bool IsInside(DiagramWireEnd end, IReadOnlySet<string> nodeIds) =>
         end.AttachedNodeId is not { } nodeId || nodeIds.Contains(nodeId);
 
-    private static DiagramWireEnd RemapEnd(DiagramWireEnd end, Dictionary<string, string> nodeIds, double offset) => end switch
+    private static DiagramWireEnd RemapEnd(DiagramWireEnd end, Dictionary<string, string> nodeIds, GeoPoint offset) => end switch
     {
         DiagramWireEnd.Attached attached => new DiagramWireEnd.Attached(nodeIds[attached.NodeId], attached.Side),
-        DiagramWireEnd.Loose loose => new DiagramWireEnd.Loose(loose.Point + new GeoPoint(offset, offset)),
+        DiagramWireEnd.Loose loose => new DiagramWireEnd.Loose(loose.Point + offset),
         _ => throw new InvalidOperationException($"Unsupported wire end {end.GetType().Name}."),
     };
 

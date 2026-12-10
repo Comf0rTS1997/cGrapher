@@ -190,11 +190,13 @@ public sealed partial class CanvasView
         }
     }
 
+    // Closing the editor would otherwise leave focus on its collapsed box, where a context menu would also hand it back, so the canvas takes it.
     private void OnLabelEditCommitRequested(object? sender, EventArgs args)
     {
         if (labelEditor.IsOpen)
         {
             labelEditor.Commit();
+            FocusSurface();
             return;
         }
 

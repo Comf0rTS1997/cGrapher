@@ -64,7 +64,8 @@ public sealed partial class CanvasView
             scene.SectionsByDepth,
             editor.SelectedIds,
             settings.ShowCanvasDots,
-            sender.Dpi);
+            sender.Dpi,
+            settings.TextMetrics);
         renderer.Draw(args.DrawingSession, frame);
     }
 

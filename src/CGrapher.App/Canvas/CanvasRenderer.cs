@@ -31,7 +31,7 @@ internal sealed partial class CanvasRenderer
         var world = WorldTransform(frame.Camera);
         session.Transform = world;
         DrawSections(session, frame);
-        var isOverview = CanvasLevelOfDetail.IsOverview(frame.Camera.Zoom);
+        var isOverview = CanvasLevelOfDetail.IsOverview(frame.Camera.Zoom, frame.TextMetrics);
         if (isOverview)
         {
             overview.Draw(session, frame);

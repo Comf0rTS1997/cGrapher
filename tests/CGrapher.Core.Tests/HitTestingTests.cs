@@ -139,6 +139,47 @@ public sealed class HitTestingTests
         Assert.Null(HitTester.CornerHandleAt(node, new GeoPoint(50, 25), 1));
     }
 
+    [Theory]
+    [InlineData(102, 15, GeoSides.East)]
+    [InlineData(97, 15, GeoSides.East)]
+    [InlineData(-4, 30, GeoSides.West)]
+    [InlineData(60, 3, GeoSides.North)]
+    [InlineData(60, 54, GeoSides.South)]
+    [InlineData(3, 2, GeoSides.West | GeoSides.North)]
+    public void SideHandleAtFindsTheBandStraddlingEachSide(double x, double y, GeoSides expected)
+    {
+        Assert.Equal(expected, HitTester.SideHandleAt(Rect("n", 0, 0, 100, 50), new GeoPoint(x, y), 1));
+    }
+
+    [Theory]
+    [InlineData(50, 25)]
+    [InlineData(106, 25)]
+    [InlineData(60, -6)]
+    [InlineData(-6, -6)]
+    public void SideHandleAtMissesAwayFromTheSides(double x, double y)
+    {
+        Assert.Null(HitTester.SideHandleAt(Rect("n", 0, 0, 100, 50), new GeoPoint(x, y), 1));
+    }
+
+    [Fact]
+    public void SideHandleBandKeepsItsScreenWidthAtAnyZoom()
+    {
+        var node = Rect("n", 0, 0, 100, 50);
+
+        Assert.Equal(GeoSides.East, HitTester.SideHandleAt(node, new GeoPoint(102, 15), 2));
+        Assert.Null(HitTester.SideHandleAt(node, new GeoPoint(104, 15), 2));
+        Assert.Equal(GeoSides.East, HitTester.SideHandleAt(node, new GeoPoint(108, 15), 0.5));
+    }
+
+    [Fact]
+    public void SideHandleAtPicksTheNearerSideWhereTheBandsOfAThinNodeOverlap()
+    {
+        var node = Rect("n", 0, 0, 100, 6);
+
+        Assert.Equal(GeoSides.North, HitTester.SideHandleAt(node, new GeoPoint(50, 2), 1));
+        Assert.Equal(GeoSides.South, HitTester.SideHandleAt(node, new GeoPoint(50, 4), 1));
+    }
+
     [Fact]
     public void PortAtScalesTheGrabDistanceWithZoom()
     {

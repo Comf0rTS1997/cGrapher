@@ -1,77 +1,110 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using CGrapher.App.Common;
 using CGrapher.Core.Export;
 using CGrapher.Pdf;
 
 namespace CGrapher.App.Export;
 
-/// <summary>A font file to write PDF text with, and the styles to imitate because the file lacks them.</summary>
+/// <summary>A font program to write PDF text with, and the styles to imitate because the face lacks them.</summary>
 public sealed record ExportPdfFace(PdfTrueTypeFont Program, PdfFontSimulation Simulation);
 
-/// <summary>Static Segoe UI faces from the Windows Fonts folder, each read and parsed once; Segoe UI Variable has no static faces to embed.</summary>
+/// <summary>Installed faces for PDF text, each found and parsed once: the text's own family when it embeds, else the default family, else static Segoe UI.</summary>
 public sealed class ExportPdfFonts
 {
-    private const string FontFileExtension = ".ttf";
-    private const string RegularFace = "segoeui";
-    private const int BoldWeight = 700;
+    // Segoe UI Variable, the design family, is a variable font with no static faces; its static sibling stands in for it.
+    private const string StaticStandInFamily = AppTextFont.FallbackFamily;
 
-    // Face files by semibold, bold and italic; the canvas draws bold labels semibold, which Segoe UI ships as a family of its own.
-    private static readonly Dictionary<(bool Semibold, bool Bold, bool Italic), string> faceFiles = new()
+    private readonly ExportPdfFontLocator locator;
+    private readonly AppTextFont textFont;
+    private readonly ConcurrentDictionary<FaceKey, Lazy<ExportPdfFace?>> faces = new();
+    private readonly ConcurrentDictionary<string, bool> reportedFallbacks = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Families resolve through the app font first, so the PDF uses the family the canvas draws.</summary>
+    public ExportPdfFonts(ExportPdfFontLocator locator, AppTextFont textFont)
     {
-        [(false, false, false)] = RegularFace,
-        [(false, true, false)] = "segoeuib",
-        [(false, false, true)] = "segoeuii",
-        [(false, true, true)] = "segoeuiz",
-        [(true, false, false)] = "seguisb",
-        [(true, false, true)] = "seguisbi",
-    };
-
-    private readonly string fontFolder;
-    private readonly ConcurrentDictionary<string, Lazy<PdfTrueTypeFont?>> programs = new(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>Creates the faces reading font files from the folder, normally %WINDIR%\Fonts.</summary>
-    public ExportPdfFonts(string fontFolder)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(fontFolder);
-        this.fontFolder = fontFolder;
+        this.locator = locator;
+        this.textFont = textFont;
     }
 
-    /// <summary>The face for the font: its own style file, else the regular face with simulated weight and slant; null when neither file can be used.</summary>
-    public ExportPdfFace? Resolve(ExportFont font)
+    /// <summary>The face for the font: its family's when that embeds as static TrueType, else the default family's, else static Segoe UI's; null when none can be used.</summary>
+    public ExportPdfFace? Resolve(ExportFont font, string defaultFamily)
     {
         ArgumentNullException.ThrowIfNull(font);
-        var bold = font.Weight >= BoldWeight;
-        var semibold = !bold && font.Weight >= ExportFont.SemiBoldWeight;
-        if (Program(faceFiles[(semibold, bold, font.Italic)]) is { } styled)
+        ArgumentException.ThrowIfNullOrWhiteSpace(defaultFamily);
+        var family = textFont.Resolve(font.Family);
+        if (Face(family, font) is { } own)
         {
-            return new ExportPdfFace(styled, PdfFontSimulation.None);
+            return own;
         }
 
-        // A style file missing from a trimmed Windows install falls back to the regular face with simulated weight and slant.
-        var simulation = (bold || semibold ? PdfFontSimulation.Bold : PdfFontSimulation.None) | (font.Italic ? PdfFontSimulation.Italic : PdfFontSimulation.None);
-        return Program(RegularFace) is { } regular ? new ExportPdfFace(regular, simulation) : null;
+        // The app's own family, which also stands in for families that are not installed, looks closest to its static sibling.
+        if (string.Equals(family, textFont.FamilyName, StringComparison.OrdinalIgnoreCase))
+        {
+            return Face(StaticStandInFamily, font);
+        }
+
+        var fallback = Face(textFont.Resolve(defaultFamily), font) ?? Face(StaticStandInFamily, font);
+        ReportFallback(family, fallback);
+        return fallback;
     }
 
-    private PdfTrueTypeFont? Program(string face) => programs.GetOrAdd(face, name => new Lazy<PdfTrueTypeFont?>(() => Load(name))).Value;
+    private ExportPdfFace? Face(string family, ExportFont font) =>
+        faces.GetOrAdd(new FaceKey(family, font.Weight, font.Italic), key => new Lazy<ExportPdfFace?>(() => Load(key))).Value;
 
-    // Missing or malformed files leave the face out, so its text is drawn as outlines; read errors fail the export.
-    private PdfTrueTypeFont? Load(string face)
+    // Faces that are missing, not static TrueType or not licensed for embedding are left out, so their text falls back.
+    private ExportPdfFace? Load(FaceKey key)
     {
-        var path = Path.Combine(fontFolder, face + FontFileExtension);
-        if (!File.Exists(path))
-        {
-            Trace.TraceWarning($"PDF export: the font file {path} is missing.");
-            return null;
-        }
-
+        ExportPdfFace? face;
         try
         {
-            return PdfTrueTypeFont.Parse(File.ReadAllBytes(path));
+            face = locator.Find(key.Family, key.Weight, key.Italic);
         }
         catch (PdfFontFormatException exception)
         {
-            Trace.TraceWarning($"PDF export: the font file {path} cannot be embedded: {exception.Message}");
+            Trace.TraceWarning($"PDF export: {key.Family} cannot be embedded: {exception.Message}");
             return null;
         }
+        catch (COMException exception)
+        {
+            Trace.TraceWarning($"PDF export: DirectWrite cannot read {key.Family}: {exception.Message}");
+            return null;
+        }
+
+        if (face is null)
+        {
+            Trace.TraceWarning($"PDF export: the font family {key.Family} is not installed.");
+            return null;
+        }
+
+        if (face.Program.IsVariable)
+        {
+            Trace.TraceWarning($"PDF export: {key.Family} is a variable font, whose embedded outlines would only show its default instance.");
+            return null;
+        }
+
+        if (!face.Program.Embedding.AllowsEmbedding())
+        {
+            Trace.TraceWarning($"PDF export: {key.Family} does not allow embedding ({face.Program.Embedding}).");
+            return null;
+        }
+
+        return face;
     }
+
+    // Each family is reported once a session, not once a line.
+    private void ReportFallback(string family, ExportPdfFace? fallback)
+    {
+        if (!reportedFallbacks.TryAdd(family, true))
+        {
+            return;
+        }
+
+        Trace.TraceWarning(fallback is null
+            ? $"PDF export: no face of {family} or the default family can be embedded, so their text is drawn as outlines."
+            : $"PDF export: {family} cannot be embedded, so its text is written in {fallback.Program.FamilyName} instead.");
+    }
+
+    private readonly record struct FaceKey(string Family, int Weight, bool Italic);
 }

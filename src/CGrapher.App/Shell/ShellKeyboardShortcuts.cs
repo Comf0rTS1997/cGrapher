@@ -1,4 +1,6 @@
 using System.Windows.Input;
+using CGrapher.App.Canvas;
+using CGrapher.App.Common;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -12,12 +14,15 @@ public sealed partial class ShellKeyboardShortcuts
 {
     // VK_OEM_COMMA has no named VirtualKey member.
     private const VirtualKey CommaKey = (VirtualKey)0xBC;
+    private const string TraceArea = "shortcut";
 
     private readonly ShellViewModel viewModel;
+    private readonly AppInputTrace trace;
 
-    public ShellKeyboardShortcuts(ShellViewModel viewModel)
+    public ShellKeyboardShortcuts(ShellViewModel viewModel, AppInputTrace trace)
     {
         this.viewModel = viewModel;
+        this.trace = trace;
     }
 
     private enum ShortcutScope
@@ -42,31 +47,36 @@ public sealed partial class ShellKeyboardShortcuts
         }
     }
 
-    private static void OnInvoked(UIElement root, Shortcut shortcut, KeyboardAcceleratorInvokedEventArgs args)
+    private void OnInvoked(UIElement root, Shortcut shortcut, KeyboardAcceleratorInvokedEventArgs args)
     {
+        var focused = FocusManager.GetFocusedElement(root.XamlRoot);
+        var available = IsAvailable(focused as DependencyObject, root.XamlRoot, shortcut.Scope);
+        var canExecute = available && shortcut.Command.CanExecute(null);
+        trace.Write(TraceArea, $"{shortcut.Modifiers}+{shortcut.Key} focus={CanvasInputTraceText.Describe(focused)} available={available} canExecute={canExecute}");
+
         // An unhandled accelerator leaves the key to whoever owns focus.
-        if (!IsAvailable(root, shortcut.Scope))
+        if (!available)
         {
             return;
         }
 
         args.Handled = true;
-        if (shortcut.Command.CanExecute(null))
+        if (canExecute)
         {
             shortcut.Command.Execute(null);
         }
     }
 
     // Root accelerators also fire for keys a text box left unhandled (Ctrl+D) and for focus in popups, so check focus.
-    private static bool IsAvailable(UIElement root, ShortcutScope scope)
+    private static bool IsAvailable(DependencyObject? focused, XamlRoot xamlRoot, ShortcutScope scope)
     {
-        if (FocusManager.GetFocusedElement(root.XamlRoot) is not DependencyObject focused)
+        if (focused is null)
         {
             return true;
         }
 
-        // Focus inside a dialog, menu or other popup is outside the root.
-        if (!IsWithin(focused, root))
+        // Only popup focus is outside the window: focus parked above the content, as on the root scroll viewer after its element closed, still counts.
+        if (IsInOpenPopup(focused, xamlRoot))
         {
             return false;
         }
@@ -74,11 +84,25 @@ public sealed partial class ShellKeyboardShortcuts
         return scope == ShortcutScope.Application || !IsTextInput(focused);
     }
 
-    private static bool IsWithin(DependencyObject element, UIElement root)
+    // Dialogs, menus and flyouts all show their content in a popup.
+    private static bool IsInOpenPopup(DependencyObject element, XamlRoot xamlRoot)
+    {
+        foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot))
+        {
+            if (popup.Child is { } child && IsWithin(element, child))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsWithin(DependencyObject element, UIElement ancestor)
     {
         for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current))
         {
-            if (ReferenceEquals(current, root))
+            if (ReferenceEquals(current, ancestor))
             {
                 return true;
             }

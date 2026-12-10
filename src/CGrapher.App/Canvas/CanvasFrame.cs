@@ -19,7 +19,8 @@ internal sealed class CanvasFrame
         IReadOnlyList<DiagramNode> sections,
         IReadOnlySet<string> selectedIds,
         bool showDots,
-        float dpi)
+        float dpi,
+        DiagramTextMetrics textMetrics)
     {
         Camera = camera;
         Overlay = overlay;
@@ -28,6 +29,7 @@ internal sealed class CanvasFrame
         SelectedIds = selectedIds;
         ShowDots = showDots;
         Dpi = dpi;
+        TextMetrics = textMetrics;
         Visible = camera.VisibleWorldBounds.Inflate(CullMarginWorld + (CullMarginPixels / camera.Zoom));
         Viewport = new GeoRect(0, 0, camera.ViewportWidth, camera.ViewportHeight);
     }
@@ -47,6 +49,9 @@ internal sealed class CanvasFrame
     public bool ShowDots { get; }
 
     public float Dpi { get; }
+
+    /// <summary>Default fonts and chip sizes every label is drawn with unless it has a font of its own.</summary>
+    public DiagramTextMetrics TextMetrics { get; }
 
     /// <summary>World area worth drawing; items outside it are culled.</summary>
     public GeoRect Visible { get; }

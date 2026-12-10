@@ -184,7 +184,18 @@ public sealed class RoutingWireRouterTests
         var geometry = WireRouter.Build(DiagramRouting.Straight, 2, false, false, Terminals());
 
         AssertPoint(200, 25, geometry.LabelAnchor);
-        AssertRect(90, 11, 220, 28, geometry.LabelBounds);
+        AssertRect(90, 11, 220, 28, geometry.LabelBounds(DiagramTextMetrics.Default.WireChip(DiagramTextStyle.Plain)));
+    }
+
+    [Fact]
+    public void LabelBoxScalesWithTheWireChip()
+    {
+        var geometry = WireRouter.Build(DiagramRouting.Straight, 2, false, false, Terminals());
+        var ownSize = DiagramTextMetrics.Default.WireChip(DiagramTextStyle.Plain with { FontSize = 24 });
+        var largerDefault = new DiagramTextMetrics(DiagramTextMetrics.DefaultFontFamily, 2 * DiagramTextMetrics.DefaultFontSize).WireChip(DiagramTextStyle.Plain);
+
+        AssertRect(-20, -3, 440, 56, geometry.LabelBounds(ownSize));
+        AssertRect(-20, -3, 440, 56, geometry.LabelBounds(largerDefault));
     }
 
     [Fact]

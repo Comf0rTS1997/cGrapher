@@ -37,7 +37,7 @@
         </StackPanel>
 
         <StackPanel Style="{StaticResource CgPropertiesSectionStyle}">
-            <TextBlock x:Uid="PropertiesColorHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
+            <TextBlock x:Uid="PropertiesFillHeading" Style="{StaticResource CgPropertiesSectionHeadingStyle}" />
             <local:PropertiesSwatches Row="{x:Bind ViewModel.Colors, Mode=OneWay}" />
         </StackPanel>
 

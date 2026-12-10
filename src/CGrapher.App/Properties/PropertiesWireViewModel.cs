@@ -2,6 +2,7 @@ using CGrapher.App.Common;
 using CGrapher.Core.Editing;
 using CGrapher.Core.Model;
 using CGrapher.Core.Palette;
+using CGrapher.Core.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -24,14 +25,14 @@ public sealed partial class PropertiesWireViewModel : ObservableObject
     private bool isDraggingLineWidth;
     private bool isWritingLineWidth;
 
-    public PropertiesWireViewModel(DiagramEditor editor, AppStrings strings)
+    public PropertiesWireViewModel(DiagramEditor editor, EditorSettings settings, AppFontCatalog fonts, AppStrings strings)
     {
         this.editor = editor;
         this.strings = strings;
 
         // The label, text style and colour row keep per-pane editing state, so this pane composes its own.
         Label = new PropertiesLabelViewModel(editor);
-        TextStyle = new PropertiesTextStyleViewModel(editor, strings);
+        TextStyle = new PropertiesTextStyleViewModel(editor, settings, fonts, strings);
         LineColors = new PropertiesSwatchRowViewModel(editor, strings, PropertiesSwatchPurpose.Fill);
         Subtitle = string.Empty;
         LineWidthText = string.Empty;
@@ -96,7 +97,7 @@ public sealed partial class PropertiesWireViewModel : ObservableObject
         }
 
         Label.Load(wire.Id, wire.Label);
-        TextStyle.Load([wire.TextStyle], theme);
+        TextStyle.Load([wire.TextStyle], DiagramTextRole.WireLabel, theme);
         LineColors.Load(PropertiesSwatchValue.Of(wire.Color), PaletteResolver.Swatch(wire.Color, theme).Stroke, theme);
     }
 

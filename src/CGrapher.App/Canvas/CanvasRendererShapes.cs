@@ -104,7 +104,7 @@ internal sealed partial class CanvasRenderer
     private void DrawNodeLabel(CanvasDrawingSession session, CanvasFrame frame, DiagramNode node)
     {
         var box = ShapeLayout.LabelBox(node);
-        var layout = resources.Text.NodeLabel(node, box);
+        var layout = resources.Text.NodeLabel(node, box, frame.TextMetrics);
         session.DrawTextLayout(layout, new Vector2((float)box.X, (float)box.Y), frame.Colors.TextColor(node.TextStyle.TextColor, frame.Colors.TextPrimary));
     }
 

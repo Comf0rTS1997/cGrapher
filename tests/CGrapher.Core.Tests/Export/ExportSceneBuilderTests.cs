@@ -11,6 +11,7 @@ namespace CGrapher.Core.Tests.Export;
 public sealed class ExportSceneBuilderTests
 {
     private const int Precision = 6;
+    private const string Mono = "Cascadia Mono";
 
     // A section the reviewer hovered: smaller than two corner radii.
     private const double TinyOrigin = 248.6685841570928;
@@ -147,8 +148,35 @@ public sealed class ExportSceneBuilderTests
         AssertRect(43, 21.25, 14, 17.5, World(scene, line.Box));
         Assert.Equal(35.25, line.Baseline + scene.Area.Y, Precision);
         Assert.Equal(ExportTextAlignment.Center, label.Alignment);
-        Assert.Equal(ExportCanvasMetrics.FontFamily, label.Font.Family);
-        Assert.Equal(ExportCanvasMetrics.ShapeFontSize, label.Font.Size);
+        Assert.Equal(DiagramTextMetrics.DefaultFontFamily, label.Font.Family);
+        Assert.Equal(DiagramTextMetrics.DefaultFontSize, label.Font.Size);
+    }
+
+    [Fact]
+    public void LabelsUseTheirOwnFontOrTheRequestDefaultScaledByRole()
+    {
+        var georgia = DiagramTextStyle.Plain with { FontFamily = "Georgia", FontSize = 24 };
+        var document = Document(
+        [
+            Rect("n1", 0, 0, 200, 100) with { Label = "Own", TextStyle = georgia },
+            Rect("n2", 300, 0, 200, 100) with { Label = "Default" },
+            Node("n3", DiagramNodeKind.Text, 600, 0, 200, 100) with { Label = "Text", TextStyle = DiagramTextStyle.BoldOnly },
+            TestDiagrams.Section("s1", 0, 300, 400, 300) with { Label = "Group" },
+        ]);
+        document.AddWire(TestDiagrams.Wire("w1", Loose(0, 700), Loose(400, 700)) with { Label = "own", TextStyle = georgia });
+        document.AddWire(TestDiagrams.Wire("w2", Loose(0, 800), Loose(400, 800)) with { Label = "default" });
+
+        var scene = Build(document, LightOptions(ExportFormat.Png), new DiagramTextMetrics(Mono, 21));
+
+        Assert.Equal(new ExportFont("Georgia", 24, ExportFont.NormalWeight, false, false), Text(scene, Role.ShapeLabel, "n1").Font);
+        Assert.Equal(new ExportFont(Mono, 21, ExportFont.NormalWeight, false, false), Text(scene, Role.ShapeLabel, "n2").Font);
+        Assert.Equal(new ExportFont(Mono, 24, ExportFont.SemiBoldWeight, false, false), Text(scene, Role.ShapeLabel, "n3").Font);
+        Assert.Equal(new ExportFont("Georgia", 24, ExportFont.NormalWeight, false, false), Text(scene, Role.WireLabel, "w1").Font);
+        Assert.Equal(new ExportFont(Mono, 18, ExportFont.NormalWeight, false, false), Text(scene, Role.WireLabel, "w2").Font);
+        Assert.Equal(new ExportFont(Mono, 18, ExportFont.SemiBoldWeight, false, false), Text(scene, Role.SectionTitle, "s1").Font);
+        AssertChipSize((3 * ExportTestTextLayout.CharWidth(24)) + (2 * 12), 36, RectOf(scene, Role.WireLabelChip, "w1"));
+        AssertChipSize((7 * ExportTestTextLayout.CharWidth(18)) + (2 * 9), 27, RectOf(scene, Role.WireLabelChip, "w2"));
+        AssertChipSize((5 * ExportTestTextLayout.CharWidth(18)) + (2 * 12), 33, RectOf(scene, Role.SectionTitleChip, "s1"));
     }
 
     [Fact]
@@ -421,7 +449,7 @@ public sealed class ExportSceneBuilderTests
         var layout = new ExportTestTextLayout();
         var document = Document([Rect("n1", 0, 0, 100, 60) with { Label = "Hi" }, TestDiagrams.Section("s1", 0, 100, 300, 200)]);
 
-        new ExportSceneBuilder(layout).Build(new ExportSceneRequest(document, new HashSet<string>(), LightOptions(ExportFormat.Png), PaletteTheme.Light));
+        new ExportSceneBuilder(layout).Build(new ExportSceneRequest(document, new HashSet<string>(), LightOptions(ExportFormat.Png), PaletteTheme.Light, DiagramTextMetrics.Default));
 
         Assert.Contains(layout.Requests, request => request.Text == "Hi" && request.Wrapping == ExportTextWrapping.Wrap && request.MaxWidth == 84);
         Assert.Contains(layout.Requests, request => request.Text == ExportCanvasMetrics.UntitledSection && request.Wrapping == ExportTextWrapping.NoWrap);
@@ -435,6 +463,15 @@ public sealed class ExportSceneBuilderTests
 
     private static ExportTextPrimitive Text(ExportScene scene, ExportPrimitiveRole role, string sourceId) =>
         Assert.IsType<ExportTextPrimitive>(Assert.Single(WithRole(scene, role), primitive => primitive.SourceId == sourceId));
+
+    private static ExportRectPrimitive RectOf(ExportScene scene, ExportPrimitiveRole role, string sourceId) =>
+        Assert.IsType<ExportRectPrimitive>(Assert.Single(WithRole(scene, role), primitive => primitive.SourceId == sourceId));
+
+    private static void AssertChipSize(double width, double height, ExportRectPrimitive chip)
+    {
+        Assert.Equal(width, chip.Rect.Width, Precision);
+        Assert.Equal(height, chip.Rect.Height, Precision);
+    }
 
     private static ExportPathPrimitive Path(ExportScene scene, ExportPrimitiveRole role, string sourceId) =>
         Assert.IsType<ExportPathPrimitive>(Assert.Single(WithRole(scene, role), primitive => primitive.SourceId == sourceId));

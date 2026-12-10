@@ -26,5 +26,21 @@
                 ItemsSource="{x:Bind ViewModel.WheelModeOptions}"
                 SelectedIndex="{x:Bind ViewModel.WheelModeIndex, Mode=TwoWay}" />
         </toolkit:SettingsCard>
+        <toolkit:SettingsCard x:Uid="ShellSettingsFontFamilyCard">
+            <ComboBox
+                x:Uid="ShellSettingsFontFamilyBox"
+                Width="{StaticResource CgSettingsComboBoxWidth}"
+                ItemsSource="{x:Bind ViewModel.Font.FamilyOptions}"
+                PlaceholderText="{x:Bind ViewModel.Font.FamilyPlaceholder, Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.Font.FamilyIndex, Mode=TwoWay}" />
+        </toolkit:SettingsCard>
+        <toolkit:SettingsCard x:Uid="ShellSettingsFontSizeCard">
+            <NumberBox
+                x:Uid="ShellSettingsFontSizeBox"
+                Maximum="{x:Bind ViewModel.Font.MaxFontSize}"
+                Minimum="{x:Bind ViewModel.Font.MinFontSize}"
+                Style="{StaticResource ShellSettingsNumberBoxStyle}"
+                Value="{x:Bind ViewModel.Font.FontSize, Mode=TwoWay}" />
+        </toolkit:SettingsCard>
     </StackPanel>
 </UserControl>

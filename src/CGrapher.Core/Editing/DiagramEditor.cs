@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CGrapher.Core.Geometry;
 using CGrapher.Core.History;
 using CGrapher.Core.HitTesting;
@@ -28,8 +29,10 @@ public sealed partial class DiagramEditor
         Document = new DiagramDocument();
         Sections = new SectionHierarchy(Document);
         Spatial = new SpatialIndex(Document);
+        Spatial.UseTextMetrics(settings.TextMetrics);
         HitTester = new HitTester(Document, Sections, Spatial);
         history = new HistoryStack(HistorySnapshot.Capture(Document));
+        settings.PropertyChanged += OnSettingsChanged;
     }
 
     /// <summary>Single change notification for the UI; flags say what to refresh.</summary>
@@ -140,6 +143,15 @@ public sealed partial class DiagramEditor
     }
 
     private double Snap(double value) => SnapGrid.Snap(value, settings.SnapToGrid);
+
+    // Label chips are filed at their measured size, so a new default font must reach the index.
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is nameof(EditorSettings.DefaultFontFamily) or nameof(EditorSettings.DefaultFontSize))
+        {
+            Spatial.UseTextMetrics(settings.TextMetrics);
+        }
+    }
 
     private void PruneSelection() => selection.RemoveWhere(id => !Document.ContainsObject(id));
 

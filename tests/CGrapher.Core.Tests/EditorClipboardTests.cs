@@ -73,6 +73,41 @@ public sealed class EditorClipboardTests
     }
 
     [Fact]
+    public void PasteAtCentresTheCopyOnTheGridNearThePointAndJoinsTheSectionThere()
+    {
+        var editor = NewEditor();
+        var section = editor.AddNode(DiagramNodeKind.Section, new GeoPoint(240, 160));
+        editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(100, -400));
+        editor.Copy();
+
+        editor.PasteAt(new GeoPoint(243, 157));
+
+        var pasted = editor.Document.GetNode(Assert.Single(editor.SelectedIds));
+        AssertRect(160, 120, 160, 80, pasted.Bounds);
+        Assert.Equal(section.Id, pasted.ParentId);
+        Assert.Equal(3, editor.Document.Nodes.Count);
+    }
+
+    [Fact]
+    public void PasteAtMovesTheWholeCopyByOneOffset()
+    {
+        var editor = NewEditor();
+        var (section, a, b, _, loose) = BuildSectionWithWires(editor);
+        editor.Select(section.Id);
+        editor.Copy();
+
+        editor.PasteAt(new GeoPoint(1240, 1160));
+
+        var root = editor.Document.GetNode(Assert.Single(editor.SelectedIds));
+        AssertRect(section.X + 1000, section.Y + 1000, section.Width, section.Height, root.Bounds);
+        var children = editor.Sections.Descendants(root.Id);
+        Assert.Contains(children, child => child.Bounds == a.Bounds.Offset(1000, 1000));
+        Assert.Contains(children, child => child.Bounds == b.Bounds.Offset(1000, 1000));
+        var pastedLoose = editor.Document.Wires.Select(wire => wire.To).OfType<DiagramWireEnd.Loose>().Last();
+        AssertPoint(((DiagramWireEnd.Loose)loose.To).Point + new GeoPoint(1000, 1000), pastedLoose.Point);
+    }
+
+    [Fact]
     public void CutRemovesTheSelectionAndPasteBringsItBack()
     {
         var editor = NewEditor();
@@ -119,6 +154,32 @@ public sealed class EditorClipboardTests
 
         Assert.False(editor.CanPaste);
         Assert.Single(editor.Document.Wires);
+    }
+
+    [Fact]
+    public void PasteAndDuplicateKeepTheFonts()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(0, 0));
+        var b = editor.AddNode(DiagramNodeKind.Text, new GeoPoint(600, 0));
+        var wire = editor.AddWire(Attached(a.Id), Attached(b.Id));
+        editor.Select([a.Id, b.Id, wire.Id]);
+        editor.SetFontFamily("Georgia");
+        editor.Select([a.Id, wire.Id]);
+        editor.SetFontSize(22);
+        var styles = editor.Document.Nodes.Select(node => node.TextStyle).Concat(editor.Document.Wires.Select(item => item.TextStyle)).ToArray();
+        editor.Select([a.Id, b.Id, wire.Id]);
+
+        editor.Copy();
+        editor.Paste();
+        editor.Duplicate();
+
+        Assert.Equal(6, editor.Document.Nodes.Count);
+        Assert.Equal(styles[..2], editor.Document.Nodes.Skip(2).Take(2).Select(node => node.TextStyle));
+        Assert.Equal(styles[..2], editor.Document.Nodes.Skip(4).Select(node => node.TextStyle));
+        Assert.All(editor.Document.Wires, item => Assert.Equal(styles[2], item.TextStyle));
+        Assert.Equal(("Georgia", 22d), (styles[2].FontFamily, styles[2].FontSize));
+        Assert.Equal(("Georgia", (double?)null), (styles[1].FontFamily, styles[1].FontSize));
     }
 
     [Fact]

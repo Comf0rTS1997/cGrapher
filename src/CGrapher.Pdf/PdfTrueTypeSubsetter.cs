@@ -21,6 +21,9 @@ internal static class PdfTrueTypeSubsetter
     // Hinting programs and rendering tables carry over unchanged; OS/2 keeps the embedding permissions with the subset.
     private static readonly string[] copiedTables = [ControlValues, FontProgram, ControlProgram, GridFitting, PdfTrueTypeFont.Os2];
 
+    /// <summary>Optional tables a subset carries over when the font has them.</summary>
+    public static IReadOnlyList<string> CopiedTables => copiedTables;
+
     /// <summary>The subset; the glyphs must include every component of the composite glyphs among them.</summary>
     public static byte[] Subset(PdfTrueTypeFont font, IReadOnlySet<ushort> glyphs, IReadOnlyDictionary<int, ushort> characters)
     {

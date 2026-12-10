@@ -163,7 +163,7 @@ internal sealed partial class CanvasOverviewTiles
         {
             if (IsRecorded(entry))
             {
-                CanvasOverviewPainter.DrawWire(session, entry, rect, frame.Colors, resources);
+                CanvasOverviewPainter.DrawWire(session, entry, rect, frame, resources);
             }
         }
 

@@ -274,7 +274,22 @@ internal static class DiagramFileReader
         }
 
         DiagramColor? textColor = dto.TextColor is null ? null : RequireColor(dto.TextColor, path + ".textColor");
-        return new DiagramTextStyle(dto.Bold, dto.Italic, dto.Underline, textColor);
+        return new DiagramTextStyle(dto.Bold, dto.Italic, dto.Underline, textColor)
+        {
+            FontFamily = dto.FontFamily is null ? null : RequireText(dto.FontFamily, path + ".fontFamily"),
+            FontSize = dto.FontSize is null ? null : RequireFontSize(dto.FontSize, path + ".fontSize"),
+        };
+    }
+
+    private static double RequireFontSize(double? value, string path)
+    {
+        var size = RequireFinite(value, path);
+        if (!DiagramTextStyle.IsValidFontSize(size))
+        {
+            throw Fail(path, $"font size {size.ToString(CultureInfo.InvariantCulture)} is outside {DiagramTextStyle.MinFontSize} to {DiagramTextStyle.MaxFontSize}");
+        }
+
+        return size;
     }
 
     private static string RequireUniqueId(string? id, string path, HashSet<string> objectIds)

@@ -32,8 +32,8 @@ internal sealed partial class CanvasRenderer
         foreach (var entry in visibleWires)
         {
             var wire = entry.Wire;
-            var visual = resources.Geometry.Wire(entry);
-            if (!visual.Bounds.Intersects(frame.Visible) || !IsInView(entry, frame.Visible))
+            var visual = resources.Geometry.Wire(entry, frame.TextMetrics);
+            if (!visual.Bounds.Intersects(frame.Visible) || !IsInView(entry, frame))
             {
                 continue;
             }
@@ -73,7 +73,7 @@ internal sealed partial class CanvasRenderer
                 continue;
             }
 
-            var visual = resources.Geometry.Wire(entry);
+            var visual = resources.Geometry.Wire(entry, frame.TextMetrics);
             if (visual.Bounds.Intersects(frame.Visible))
             {
                 DrawHalo(session, frame, entry.Wire, visual);
@@ -108,7 +108,7 @@ internal sealed partial class CanvasRenderer
             return;
         }
 
-        if (mayDeferLabel && IsTopmostWireUnder(entry, WireChipRect(wire, visual)))
+        if (mayDeferLabel && IsTopmostWireUnder(entry, WireChipRect(wire, visual, frame.TextMetrics), frame.TextMetrics))
         {
             deferredWireLabels.Add((wire, visual));
             return;
@@ -118,13 +118,13 @@ internal sealed partial class CanvasRenderer
     }
 
     // Drawing the chip later changes nothing when no wire above this one reaches into it with its stroke, arrowheads, halo or chip.
-    private bool IsTopmostWireUnder(SpatialWireEntry entry, GeoRect chip)
+    private bool IsTopmostWireUnder(SpatialWireEntry entry, GeoRect chip, DiagramTextMetrics metrics)
     {
         scene.WiresIn(chip, wiresUnderChip);
         var index = wiresUnderChip.Count - 1;
         for (; index >= 0 && !ReferenceEquals(wiresUnderChip[index], entry); index--)
         {
-            if (Reaches(wiresUnderChip[index], chip))
+            if (Reaches(wiresUnderChip[index], chip, metrics))
             {
                 return false;
             }
@@ -134,10 +134,10 @@ internal sealed partial class CanvasRenderer
     }
 
     // A long wire's box crosses most views while its route crosses few, and Direct2D tessellates the whole route of every wire it is given.
-    private bool IsInView(SpatialWireEntry entry, GeoRect visible) => Reaches(entry, visible);
+    private bool IsInView(SpatialWireEntry entry, CanvasFrame frame) => Reaches(entry, frame.Visible, frame.TextMetrics);
 
     // The route is checked first, so the labels of wires far away are not laid out just to be measured.
-    private bool Reaches(SpatialWireEntry entry, GeoRect chip)
+    private bool Reaches(SpatialWireEntry entry, GeoRect chip, DiagramTextMetrics metrics)
     {
         var wire = entry.Wire;
         var reach = (wire.Width / 2) + (CanvasGeometryCache.HaloExtraWidth / 2) + WireArrowHead.Length(wire.Width) + entry.Geometry.PolylineDeviation;
@@ -156,7 +156,7 @@ internal sealed partial class CanvasRenderer
             return true;
         }
 
-        return wire.Label.Length > 0 && WireChipRect(wire, resources.Geometry.Wire(entry)).Intersects(chip);
+        return wire.Label.Length > 0 && WireChipRect(wire, resources.Geometry.Wire(entry, metrics), metrics).Intersects(chip);
     }
 
     private static double? HaloOpacity(CanvasFrame frame, DiagramWire wire)
@@ -170,21 +170,21 @@ internal sealed partial class CanvasRenderer
     }
 
     // The chip is centred on the route midpoint; its measured width needs no text layout, so wires only tested here lay none out.
-    private GeoRect WireChipRect(DiagramWire wire, CanvasWireVisual visual)
+    private GeoRect WireChipRect(DiagramWire wire, CanvasWireVisual visual, DiagramTextMetrics metrics)
     {
         var anchor = visual.Geometry.LabelAnchor;
-        var width = resources.Text.WireLabelWidth(wire);
-        var height = CanvasTextStyles.WireChipHeight;
+        var width = resources.Text.WireLabelWidth(wire, metrics);
+        var height = metrics.WireChip(wire.TextStyle).Height;
         return new GeoRect(anchor.X - (width * CanvasRatios.Half), anchor.Y - (height * CanvasRatios.Half), width, height);
     }
 
     // The chip masks the wire with the canvas background.
     private void DrawWireLabel(CanvasDrawingSession session, CanvasFrame frame, DiagramWire wire, CanvasWireVisual visual)
     {
-        var chip = resources.Text.WireLabel(wire);
+        var chip = resources.Text.WireLabel(wire, frame.TextMetrics);
         var anchor = visual.Geometry.LabelAnchor;
         var radius = CanvasTextStyles.ChipCornerRadius;
-        session.FillRoundedRectangle(CanvasPathGeometry.ToRect(WireChipRect(wire, visual)), radius, radius, frame.Colors.Background);
+        session.FillRoundedRectangle(CanvasPathGeometry.ToRect(WireChipRect(wire, visual, frame.TextMetrics)), radius, radius, frame.Colors.Background);
         var origin = new Vector2((float)(anchor.X - (chip.TextWidth * CanvasRatios.Half)), (float)(anchor.Y - (chip.TextHeight * CanvasRatios.Half)));
         session.DrawTextLayout(chip.Layout, origin, frame.Colors.TextColor(wire.TextStyle.TextColor, frame.Colors.TextSecondary));
     }

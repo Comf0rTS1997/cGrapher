@@ -16,6 +16,9 @@ public sealed partial class PdfTrueTypeFont
     internal const string Names = "name";
     internal const string PostScript = "post";
     internal const string Os2 = "OS/2";
+    internal const string Variations = "fvar";
+    internal const string CompactFontFormat = "CFF ";
+    internal const string CompactFontFormat2 = "CFF2";
 
     private const uint TrueTypeVersion = 0x00010000;
     private const uint AppleTrueTypeVersion = 0x74727565;
@@ -27,7 +30,12 @@ public sealed partial class PdfTrueTypeFont
     private const string DirectoryName = "table directory";
     private const string NameDelimiters = "()<>[]{}/%";
 
+    private const string PostScriptOutlinesMessage = "The font has PostScript (CFF) outlines; only TrueType (glyf) outlines can be embedded.";
+
     private static readonly string[] requiredTables = [Head, HorizontalHeader, MaximumProfile, HorizontalMetrics, Locations, Glyphs, CharacterMap, Names, PostScript];
+
+    // The variations table is read only so IsVariable can tell that the glyf outlines are just the default instance.
+    private static readonly string[] optionalTables = [.. PdfTrueTypeSubsetter.CopiedTables, Variations];
 
     private readonly ReadOnlyMemory<byte> data;
     private readonly Dictionary<string, TableRecord> tables;
@@ -78,6 +86,9 @@ public sealed partial class PdfTrueTypeFont
 
     public int UnderlineThickness => Metrics.UnderlineThickness;
 
+    /// <summary>Gets whether the font is variable, whose glyf outlines and metrics only show its default instance.</summary>
+    public bool IsVariable => HasTable(Variations);
+
     internal PdfTrueTypeMetrics Metrics { get; }
 
     internal bool IsSymbolic => cmap.IsSymbol;
@@ -86,6 +97,39 @@ public sealed partial class PdfTrueTypeFont
 
     /// <summary>Parses the font; throws <see cref="PdfFontFormatException"/> for data that is not a well-formed TrueType font with glyf outlines.</summary>
     public static PdfTrueTypeFont Parse(ReadOnlyMemory<byte> data) => new(data);
+
+    /// <summary>Builds the font from its tables as a font face hands them out, null for a table it lacks; throws <see cref="PdfFontFormatException"/> as <see cref="Parse"/> does.</summary>
+    public static PdfTrueTypeFont FromTables(Func<string, byte[]?> readTable)
+    {
+        ArgumentNullException.ThrowIfNull(readTable);
+        if (readTable(CompactFontFormat) is not null || readTable(CompactFontFormat2) is not null)
+        {
+            throw new PdfFontFormatException(PostScriptOutlinesMessage);
+        }
+
+        var tables = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var tag in requiredTables.Concat(optionalTables))
+        {
+            if (readTable(tag) is { } table)
+            {
+                tables.Add(tag, table);
+            }
+        }
+
+        var missing = requiredTables.FirstOrDefault(tag => !tables.ContainsKey(tag));
+        if (missing is not null)
+        {
+            throw new PdfFontFormatException($"The font has no '{missing}' table.");
+        }
+
+        var builder = new PdfSfntBuilder();
+        foreach (var (tag, table) in tables)
+        {
+            builder.Add(tag, table);
+        }
+
+        return Parse(builder.Build());
+    }
 
     /// <summary>Glyph of a Unicode code point; false when the font has none.</summary>
     public bool TryGetGlyph(int codePoint, out ushort glyph) => cmap.TryGetGlyph(codePoint, out glyph);
@@ -124,7 +168,7 @@ public sealed partial class PdfTrueTypeFont
         var version = BinaryPrimitives.ReadUInt32BigEndian(font);
         if (version is CffVersion)
         {
-            throw new PdfFontFormatException("The font has PostScript (CFF) outlines; only TrueType (glyf) outlines can be embedded.");
+            throw new PdfFontFormatException(PostScriptOutlinesMessage);
         }
 
         if (version is CollectionTag)

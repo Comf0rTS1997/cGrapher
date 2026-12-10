@@ -7,6 +7,10 @@ namespace CGrapher.Core.Settings;
 /// <summary>User preferences shared by the editor and the UI.</summary>
 public sealed class EditorSettings : ObservableObject
 {
+    public const double MinFontSize = DiagramTextStyle.MinFontSize;
+
+    public const double MaxFontSize = DiagramTextStyle.MaxFontSize;
+
     public EditorTheme Theme
     {
         get;
@@ -45,6 +49,49 @@ public sealed class EditorSettings : ObservableObject
         get;
         set => SetProperty(ref field, value, nameof(DefaultWireRouting));
     } = DiagramRouting.Elbow;
+
+    /// <summary>Font family of text without a family of its own; throws for an empty name.</summary>
+    public string DefaultFontFamily
+    {
+        get;
+        set
+        {
+            if (!DiagramTextStyle.IsValidFontFamily(value))
+            {
+                throw new ArgumentException("The default font family must not be empty.", nameof(value));
+            }
+
+            if (string.Equals(value, field, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            // The metrics change first so listeners to this property already read the new ones.
+            TextMetrics = new DiagramTextMetrics(value, DefaultFontSize);
+            SetProperty(ref field, value, nameof(DefaultFontFamily));
+        }
+    } = DiagramTextMetrics.DefaultFontFamily;
+
+    /// <summary>Shape label size for text without its own size, clamped to the font size range; other text kinds scale with it.</summary>
+    public double DefaultFontSize
+    {
+        get;
+        set
+        {
+            var clamped = DiagramTextStyle.ClampFontSize(value);
+            if (clamped == field)
+            {
+                return;
+            }
+
+            // The metrics change first so listeners to this property already read the new ones.
+            TextMetrics = new DiagramTextMetrics(DefaultFontFamily, clamped);
+            SetProperty(ref field, clamped, nameof(DefaultFontSize));
+        }
+    } = DiagramTextMetrics.DefaultFontSize;
+
+    /// <summary>Text metrics for the default font family and size, replaced whenever either changes.</summary>
+    public DiagramTextMetrics TextMetrics { get; private set; } = DiagramTextMetrics.Default;
 
     public bool MinimapVisible
     {

@@ -2,6 +2,7 @@ using CGrapher.App.Common;
 using CGrapher.Core.Editing;
 using CGrapher.Core.Model;
 using CGrapher.Core.Palette;
+using CGrapher.Core.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml;
@@ -22,7 +23,13 @@ public sealed partial class PropertiesShapeViewModel : ObservableObject
     private string? nodeId;
     private bool isLoading;
 
-    public PropertiesShapeViewModel(DiagramEditor editor, ImageImportService imageImport, AppStrings strings, PropertiesText text)
+    public PropertiesShapeViewModel(
+        DiagramEditor editor,
+        EditorSettings settings,
+        AppFontCatalog fonts,
+        ImageImportService imageImport,
+        AppStrings strings,
+        PropertiesText text)
     {
         this.editor = editor;
         this.imageImport = imageImport;
@@ -31,7 +38,7 @@ public sealed partial class PropertiesShapeViewModel : ObservableObject
 
         // The label, text style, colour row and layout keep per-pane editing state, so this pane composes its own.
         Label = new PropertiesLabelViewModel(editor);
-        TextStyle = new PropertiesTextStyleViewModel(editor, strings);
+        TextStyle = new PropertiesTextStyleViewModel(editor, settings, fonts, strings);
         FillColors = new PropertiesSwatchRowViewModel(editor, strings, PropertiesSwatchPurpose.Fill);
         Layout = new PropertiesLayoutViewModel(editor);
         KindNames = DiagramNodeKinds.Shapes.Select(kind => DiagramNodeKinds.Get(kind).DisplayName).ToArray();
@@ -108,7 +115,7 @@ public sealed partial class PropertiesShapeViewModel : ObservableObject
         }
 
         Label.Load(node.Id, node.Label);
-        TextStyle.Load([node.TextStyle], theme);
+        TextStyle.Load([node.TextStyle], DiagramTextMetrics.RoleOf(node), theme);
         FillColors.Load(PropertiesSwatchValue.Of(node.Color), PaletteResolver.Swatch(node.Color, theme).Stroke, theme);
         Layout.Load(node);
     }

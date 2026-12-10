@@ -384,6 +384,23 @@ public sealed class CanvasDoubleClickTests
     }
 
     [Fact]
+    public void ASecondPressOnASideOfTheSelectedNodeKeepsResizing()
+    {
+        var rig = new CanvasTestRig();
+        var id = rig.AddRect(0, 0, 160, 80);
+        rig.Editor.Select(id);
+
+        rig.Click(157, 15);
+        rig.PressAfter(Quick, 157, 15);
+        rig.Move(197, 15);
+        rig.Release(197, 15);
+
+        Assert.Single(rig.Editor.Document.Nodes);
+        Assert.Empty(rig.LabelEdits);
+        AssertRect(0, 0, 200, 80, rig.Node(id).Bounds);
+    }
+
+    [Fact]
     public void LimitsRejectNegativeValuesAndPressesOutOfOrder()
     {
         var limits = CanvasTestRig.DoubleClickLimits;

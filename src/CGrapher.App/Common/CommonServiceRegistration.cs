@@ -4,7 +4,7 @@ using Microsoft.Windows.ApplicationModel.Resources;
 
 namespace CGrapher.App.Common;
 
-/// <summary>Registers the services every feature shares: strings, pending-edit coordination and the high contrast state.</summary>
+/// <summary>Registers the services every feature shares: strings, pending-edit coordination, the high contrast state and the font list.</summary>
 public static class CommonServiceRegistration
 {
     public static IServiceCollection AddCommonServices(this IServiceCollection services)
@@ -14,6 +14,7 @@ public static class CommonServiceRegistration
         services.TryAddSingleton<AppStrings>();
         services.TryAddSingleton<PendingEditCoordinator>();
         services.TryAddSingleton<HighContrastMonitor>();
+        services.TryAddSingleton(_ => new AppFontCatalog(AppFontCatalogSystemFamilies.Read));
         return services;
     }
 }

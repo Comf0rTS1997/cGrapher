@@ -2,6 +2,7 @@ using CGrapher.App.Common;
 using CGrapher.Core.Editing;
 using CGrapher.Core.Model;
 using CGrapher.Core.Palette;
+using CGrapher.Core.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,14 +16,14 @@ public sealed partial class PropertiesMultipleViewModel : ObservableObject
     private readonly DiagramEditor editor;
     private readonly AppStrings strings;
 
-    public PropertiesMultipleViewModel(DiagramEditor editor, AppStrings strings)
+    public PropertiesMultipleViewModel(DiagramEditor editor, EditorSettings settings, AppFontCatalog fonts, AppStrings strings)
     {
         this.editor = editor;
         this.strings = strings;
 
         // The colour row and text style keep per-pane editing state, so this pane composes its own.
         Colors = new PropertiesSwatchRowViewModel(editor, strings, PropertiesSwatchPurpose.Fill);
-        TextStyle = new PropertiesTextStyleViewModel(editor, strings);
+        TextStyle = new PropertiesTextStyleViewModel(editor, settings, fonts, strings);
         Subtitle = string.Empty;
     }
 
@@ -57,11 +58,23 @@ public sealed partial class PropertiesMultipleViewModel : ObservableObject
         IsTextVisible = textStyles.Length > 0;
         if (IsTextVisible)
         {
-            TextStyle.Load(textStyles, theme);
+            TextStyle.Load(textStyles, SharedTextRole(nodes, wires), theme);
         }
 
         IsAlignVisible = editor.SelectionRoots.Count >= MinAlignRoots;
         IsWrapVisible = nodes.Count > 0;
+    }
+
+    // The size box names a default size only when every text target has the same role.
+    private static DiagramTextRole? SharedTextRole(IReadOnlyList<DiagramNode> nodes, IReadOnlyList<DiagramWire> wires)
+    {
+        var roles = nodes
+            .Where(node => !node.IsSection)
+            .Select(DiagramTextMetrics.RoleOf)
+            .Concat(wires.Select(_ => DiagramTextRole.WireLabel))
+            .Distinct()
+            .ToArray();
+        return roles.Length == 1 ? roles[0] : null;
     }
 
     private string BuildSubtitle(IReadOnlyList<DiagramNode> nodes, IReadOnlyList<DiagramWire> wires)

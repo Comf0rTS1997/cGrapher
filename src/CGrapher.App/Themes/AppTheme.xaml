@@ -52,7 +52,7 @@
 
     <!--  Properties pane  -->
     <Thickness x:Key="CgPaneHeaderPadding">16,16,16,8</Thickness>
-    <Thickness x:Key="CgPaneSectionPadding">16,4,16,10</Thickness>
+    <Thickness x:Key="CgPaneSectionPadding">16,12,16,10</Thickness>
     <x:Double x:Key="CgPaneHeaderSpacing">12</x:Double>
     <x:Double x:Key="CgPaneHeaderIconTileSize">40</x:Double>
     <x:Double x:Key="CgPaneFieldSpacing">6</x:Double>

@@ -17,6 +17,7 @@ public sealed partial class SpatialIndex
     private ReadOnlyCollection<SpatialWireEntry> wiresView = ReadOnlyCollection<SpatialWireEntry>.Empty;
     private int wireOrderVersion = NoVersion;
     private IWireLabelMeasurer labelMeasurer = new WireLabelFixedMeasurer();
+    private DiagramTextMetrics textMetrics = DiagramTextMetrics.Default;
     private bool labelsStale;
 
     /// <summary>Every wire routed against the current nodes, in z-order.</summary>
@@ -42,6 +43,22 @@ public sealed partial class SpatialIndex
         }
 
         labelMeasurer = measurer;
+        labelsStale = true;
+    }
+
+    /// <summary>Default fonts the label chips are measured and sized with.</summary>
+    public DiagramTextMetrics TextMetrics => textMetrics;
+
+    /// <summary>Measures and sizes label chips with these default fonts; labelled wires are filed again on the next refresh.</summary>
+    public void UseTextMetrics(DiagramTextMetrics metrics)
+    {
+        ArgumentNullException.ThrowIfNull(metrics);
+        if (ReferenceEquals(metrics, textMetrics))
+        {
+            return;
+        }
+
+        textMetrics = metrics;
         labelsStale = true;
     }
 
@@ -303,14 +320,14 @@ public sealed partial class SpatialIndex
         var margin = WireArrowHead.Length(wire.Width) + (wire.Width / 2) + WireHaloMargin + geometry.PolylineDeviation;
         var stroke = PointsBounds(geometry.Polyline);
         var drawn = Union(stroke, PointsBounds([geometry.Terminals.Start, geometry.Terminals.End])).Inflate(margin);
-        GeoRect? label = wire.Label.Length == 0 ? null : geometry.LabelBox(MeasureLabel(wire));
+        GeoRect? label = wire.Label.Length == 0 ? null : geometry.LabelBox(MeasureLabel(wire), LabelHeight(wire));
         var bounds = label is { } box ? Union(drawn, box) : drawn;
         return new SpatialWireEntry(wire, from, to, geometry, stroke, bounds, Footprint(geometry, margin, label));
     }
 
     private double MeasureLabel(DiagramWire wire)
     {
-        var width = labelMeasurer.WireLabelWidth(wire);
+        var width = labelMeasurer.WireLabelWidth(wire, textMetrics);
         if (!double.IsFinite(width) || width < 0)
         {
             throw new InvalidOperationException($"The label measurer returned {width} for wire '{wire.Id}'; widths must be finite and not negative.");
@@ -318,6 +335,9 @@ public sealed partial class SpatialIndex
 
         return width;
     }
+
+    // Large fonts make chips taller than the fixed label box, which must still cover them.
+    private double LabelHeight(DiagramWire wire) => Math.Max(WireGeometry.LabelHeight, textMetrics.WireChip(wire.TextStyle).Height);
 
     private void Insert(int index, SpatialWireEntry entry)
     {

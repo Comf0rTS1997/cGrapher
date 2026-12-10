@@ -22,6 +22,7 @@ public static class ShellServiceRegistration
 
         services.AddSingleton<ShellWindowContext>();
         services.AddSingleton<ShellThemeService>();
+        services.AddSingleton<ShellSettingsFontViewModel>();
         services.AddSingleton<ShellSettingsViewModel>();
         services.AddSingleton<ShellAboutViewModel>();
         services.AddSingleton<ShellLicenseViewModel>();

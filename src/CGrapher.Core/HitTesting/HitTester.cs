@@ -137,6 +137,22 @@ public sealed class HitTester
         return null;
     }
 
+    /// <summary>Sides of a selected node whose band, straddling the outline at a constant screen width, holds the point; near a corner both of its sides.</summary>
+    public static GeoSides? SideHandleAt(DiagramNode node, GeoPoint point, double zoom)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        var reach = HitTestTolerances.ToWorld(HitTestTolerances.SideHit, zoom);
+        var bounds = node.Bounds;
+        if (!bounds.Inflate(reach).Contains(point))
+        {
+            return null;
+        }
+
+        var sides = NearSide(point.X, bounds.X, bounds.Right, reach, GeoSides.West, GeoSides.East)
+            | NearSide(point.Y, bounds.Y, bounds.Bottom, reach, GeoSides.North, GeoSides.South);
+        return sides == GeoSides.None ? null : sides;
+    }
+
     /// <summary>Port under the pointer for hover highlighting and starting a wire.</summary>
     public static DiagramPortSide? PortAt(DiagramNode node, GeoPoint point, double zoom) =>
         ShapePorts.NearestPort(node, point, HitTestTolerances.ToWorld(HitTestTolerances.PortHit, zoom));
@@ -151,6 +167,19 @@ public sealed class HitTester
     // Only nodes whose box already contains the point get here, so the clip is built for a handful of candidates at most.
     private bool IsInsideSectionClip(DiagramNode node, GeoPoint point) =>
         node.ParentId is null || SectionClipPath.Of(document, node).Contains(point);
+
+    // The bands of opposite sides overlap on a node thinner than two bands, and then the nearer side wins.
+    private static GeoSides NearSide(double value, double low, double high, double reach, GeoSides lowSide, GeoSides highSide)
+    {
+        var toLow = Math.Abs(value - low);
+        var toHigh = Math.Abs(value - high);
+        if (Math.Min(toLow, toHigh) > reach)
+        {
+            return GeoSides.None;
+        }
+
+        return toLow <= toHigh ? lowSide : highSide;
+    }
 
     private static (int X, int Y) CornerSigns(GeoCorner corner) => corner switch
     {

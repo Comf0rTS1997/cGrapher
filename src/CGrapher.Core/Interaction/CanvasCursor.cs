@@ -10,6 +10,8 @@ public enum CanvasCursor
     Grabbing,
     ResizeNorthwestSoutheast,
     ResizeNortheastSouthwest,
+    ResizeWestEast,
+    ResizeNorthSouth,
 
     /// <summary>Clickable wire or wire label.</summary>
     Hand,

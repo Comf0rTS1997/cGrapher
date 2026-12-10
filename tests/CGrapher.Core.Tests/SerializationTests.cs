@@ -108,6 +108,70 @@ public sealed class SerializationTests
     }
 
     [Fact]
+    public void FontsRoundTripAndAreWrittenOnlyWhenSet()
+    {
+        var editor = NewEditor();
+        var shape = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(0, 0));
+        var plain = editor.AddNode(DiagramNodeKind.Ellipse, new GeoPoint(600, 0));
+        var wire = editor.AddWire(Attached(shape.Id), Attached(plain.Id));
+        editor.Select([shape.Id, wire.Id]);
+        editor.SetFontFamily("Georgia");
+        editor.SetFontSize(10.5);
+
+        var json = editor.Serialize();
+        var loaded = serializer.Deserialize(json);
+
+        Assert.Equal(editor.Document.Nodes, loaded.Nodes);
+        Assert.Equal(editor.Document.Wires, loaded.Wires);
+        Assert.Equal(("Georgia", 10.5), (loaded.GetWire(wire.Id).TextStyle.FontFamily, loaded.GetWire(wire.Id).TextStyle.FontSize));
+        Assert.Equal(2, CountOf(json, "\"fontFamily\": \"Georgia\""));
+        Assert.Equal(2, CountOf(json, "\"fontSize\": 10.5"));
+        Assert.Contains("\"version\": 1", json);
+    }
+
+    [Fact]
+    public void TextStylesWithoutFontsFollowTheDefault()
+    {
+        const string json = """
+            {
+              "version": 1,
+              "nodes": [ { "id": "n1", "kind": "rectangle", "x": 0, "y": 0, "width": 100, "height": 50, "color": "blue", "parentId": null, "textStyle": { "bold": true, "textColor": "red" } } ],
+              "wires": []
+            }
+            """;
+
+        var style = serializer.Deserialize(json).GetNode("n1").TextStyle;
+
+        Assert.Equal(new DiagramTextStyle(true, false, false, DiagramColor.FromKey(PaletteKey.Red)), style);
+        Assert.Null(style.FontFamily);
+        Assert.Null(style.FontSize);
+    }
+
+    [Theory]
+    [InlineData("""{ "fontFamily": "" }""", "$.nodes[0].textStyle.fontFamily: the value is missing or empty")]
+    [InlineData("""{ "fontFamily": "  " }""", "$.nodes[0].textStyle.fontFamily: the value is missing or empty")]
+    [InlineData("""{ "fontSize": 7.5 }""", "$.nodes[0].textStyle.fontSize: font size 7.5 is outside 8 to 72")]
+    [InlineData("""{ "fontSize": 73 }""", "$.nodes[0].textStyle.fontSize: font size 73 is outside 8 to 72")]
+    public void BadFontsFailWithADescriptiveError(string textStyle, string expectedFragment)
+    {
+        var json = $$"""{ "version": 1, "nodes": [ { "id": "n1", "kind": "text", "x": 0, "y": 0, "width": 1, "height": 1, "color": "blue", "textStyle": {{textStyle}} } ], "wires": [] }""";
+
+        var exception = Assert.Throws<DiagramFileException>(() => serializer.Deserialize(json));
+
+        Assert.Contains(expectedFragment, exception.Message);
+    }
+
+    [Fact]
+    public void BadWireFontsNameTheWirePath()
+    {
+        var json = $$"""{ "version": 1, "nodes": [ {{Node}}, {{SecondNode}} ], "wires": [ { "id": "w1", "from": { "nodeId": "n1" }, "to": { "nodeId": "n2" }, "routing": "elbow", "color": "gray", "width": 2, "textStyle": { "fontSize": 100 } } ] }""";
+
+        var exception = Assert.Throws<DiagramFileException>(() => serializer.Deserialize(json));
+
+        Assert.Contains("$.wires[0].textStyle.fontSize: font size 100 is outside", exception.Message);
+    }
+
+    [Fact]
     public void NewIdsContinueAfterTheHighestLoadedId()
     {
         const string json = $$"""
@@ -198,6 +262,8 @@ public sealed class SerializationTests
 
         Assert.Contains("cannot attach to section 's1'", exception.Message);
     }
+
+    private static int CountOf(string text, string fragment) => (text.Length - text.Replace(fragment, string.Empty, StringComparison.Ordinal).Length) / fragment.Length;
 
     private static DiagramEditor BuildRichDiagram(out string usedImageId)
     {

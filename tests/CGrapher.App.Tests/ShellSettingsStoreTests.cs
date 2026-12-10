@@ -1,5 +1,6 @@
 using CGrapher.App.Shell;
 using CGrapher.Core.Export;
+using CGrapher.Core.Model;
 using CGrapher.Core.Settings;
 
 namespace CGrapher.App.Tests;
@@ -72,6 +73,46 @@ public sealed class ShellSettingsStoreTests : IDisposable
         Assert.Equal(ExportFormat.Jpeg, preferences.LastFormat);
         Assert.Equal(ExportOptions.DefaultFor(ExportFormat.Jpeg), preferences.OptionsFor(ExportFormat.Jpeg));
         Assert.Equal(ExportTextMode.Outlines, preferences.OptionsFor(ExportFormat.Svg).Svg.TextMode);
+    }
+
+    [Fact]
+    public void DefaultFontSurvivesARestart()
+    {
+        var first = CreateStore().Load();
+        first.DefaultFontFamily = "Georgia";
+        first.DefaultFontSize = 18.5;
+
+        var restored = CreateStore().Load();
+
+        Assert.Equal("Georgia", restored.DefaultFontFamily);
+        Assert.Equal(18.5, restored.DefaultFontSize);
+    }
+
+    [Fact]
+    public void MissingDefaultFontEntriesKeepTheDefaults()
+    {
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(SettingsPath, """{ "theme": "dark" }""");
+
+        var settings = CreateStore().Load();
+
+        Assert.Equal(EditorTheme.Dark, settings.Theme);
+        Assert.Equal(DiagramTextMetrics.DefaultFontFamily, settings.DefaultFontFamily);
+        Assert.Equal(DiagramTextMetrics.DefaultFontSize, settings.DefaultFontSize);
+    }
+
+    [Theory]
+    [InlineData("""{ "defaultFontFamily": "  ", "defaultFontSize": 200 }""", EditorSettings.MaxFontSize)]
+    [InlineData("""{ "defaultFontFamily": "", "defaultFontSize": 2 }""", EditorSettings.MinFontSize)]
+    public void InvalidSavedDefaultFontFallsBackOrIsClamped(string json, double expectedSize)
+    {
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(SettingsPath, json);
+
+        var settings = CreateStore().Load();
+
+        Assert.Equal(DiagramTextMetrics.DefaultFontFamily, settings.DefaultFontFamily);
+        Assert.Equal(expectedSize, settings.DefaultFontSize);
     }
 
     [Fact]

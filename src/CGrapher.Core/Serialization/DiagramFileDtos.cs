@@ -102,6 +102,10 @@ internal sealed class DiagramFileTextStyleDto
     public bool Underline { get; set; }
 
     public string? TextColor { get; set; }
+
+    public string? FontFamily { get; set; }
+
+    public double? FontSize { get; set; }
 }
 
 internal sealed class DiagramFileImageDto

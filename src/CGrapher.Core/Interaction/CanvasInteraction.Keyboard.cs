@@ -6,10 +6,10 @@ namespace CGrapher.Core.Interaction;
 
 public sealed partial class CanvasInteraction
 {
-    // Ctrl shortcuts owned by window-level accelerators (undo/redo, clipboard, files, settings).
+    // Ctrl shortcuts owned by window-level accelerators (undo/redo, clipboard, files, export, settings).
     private static readonly HashSet<CanvasKey> windowControlKeys =
     [
-        CanvasKey.Z, CanvasKey.Y, CanvasKey.X, CanvasKey.C, CanvasKey.V, CanvasKey.D, CanvasKey.N, CanvasKey.O, CanvasKey.S, CanvasKey.Comma,
+        CanvasKey.Z, CanvasKey.Y, CanvasKey.X, CanvasKey.C, CanvasKey.V, CanvasKey.D, CanvasKey.N, CanvasKey.O, CanvasKey.S, CanvasKey.E, CanvasKey.Comma,
     ];
 
     /// <summary>Key pressed while the canvas has focus; false means the key is left to the window (or the system).</summary>

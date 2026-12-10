@@ -23,18 +23,19 @@ internal static class CanvasOverviewPainter
     private const int CurveSegments = 4;
 
     // Overlay pixel sizes are converted at the highest overview zoom, so recorded outlines never depend on the zoom.
-    private static readonly double selectionInset = CanvasOverlayMetrics.SelectionInset / CanvasLevelOfDetail.OverviewMaxZoom;
-    private static readonly float selectionRadius = (float)(CanvasOverlayMetrics.SelectionCornerRadius / CanvasLevelOfDetail.OverviewMaxZoom);
+    private static readonly double selectionInset = CanvasOverlayMetrics.SelectionInset / CanvasLevelOfDetail.DesignOverviewMaxZoom;
+    private static readonly float selectionRadius = (float)(CanvasOverlayMetrics.SelectionCornerRadius / CanvasLevelOfDetail.DesignOverviewMaxZoom);
 
     // Plain capless lines take Direct2D's cheapest path, but dashes need one stroke along the route, so dashed wires draw the full drawing's cached path.
-    public static void DrawWire(CanvasDrawingSession session, SpatialWireEntry entry, GeoRect area, CanvasColors colors, CanvasDeviceResources resources)
+    public static void DrawWire(CanvasDrawingSession session, SpatialWireEntry entry, GeoRect area, CanvasFrame frame, CanvasDeviceResources resources)
     {
+        var colors = frame.Colors;
         var wire = entry.Wire;
         var color = CanvasColors.FromRgb(colors.Swatch(wire.Color).Stroke);
         var width = (float)wire.Width;
         if (wire.Dashed)
         {
-            resources.Geometry.Wire(entry).Stroke(session, color, width, resources.Strokes.RoundDashed, area);
+            resources.Geometry.Wire(entry, frame.TextMetrics).Stroke(session, color, width, resources.Strokes.RoundDashed, area);
             return;
         }
 

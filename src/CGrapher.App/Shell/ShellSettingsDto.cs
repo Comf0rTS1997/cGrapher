@@ -20,6 +20,10 @@ internal sealed class ShellSettingsDto
 
     public DiagramRouting? DefaultWireRouting { get; set; }
 
+    public string? DefaultFontFamily { get; set; }
+
+    public double? DefaultFontSize { get; set; }
+
     public bool? MinimapVisible { get; set; }
 
     public bool? PropertiesPaneVisible { get; set; }

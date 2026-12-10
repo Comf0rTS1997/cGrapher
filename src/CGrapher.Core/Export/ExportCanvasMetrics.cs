@@ -1,32 +1,8 @@
 namespace CGrapher.Core.Export;
 
-/// <summary>Canvas drawing metrics the export reproduces; each mirrors a constant of the app's canvas renderer so exports look like the canvas.</summary>
+/// <summary>Canvas drawing metrics the export reproduces; each mirrors a constant of the app's canvas renderer so exports look like the canvas, while label fonts come from DiagramTextMetrics.</summary>
 public static class ExportCanvasMetrics
 {
-    // Mirrors CanvasTextStyles.FontFamily.
-    public const string FontFamily = "Segoe UI Variable Text";
-
-    // Mirrors CanvasTextStyles.ShapeFontSize.
-    public const double ShapeFontSize = 14;
-
-    // Mirrors CanvasTextStyles.TextNodeFontSize.
-    public const double TextNodeFontSize = 16;
-
-    // Mirrors CanvasTextStyles.ChipFontSize, used by wire label and section title chips.
-    public const double ChipFontSize = 12;
-
-    // Mirrors CanvasTextStyles.WireChipPaddingX.
-    public const double WireChipPaddingX = 6;
-
-    // Mirrors CanvasTextStyles.WireChipHeight.
-    public const double WireChipHeight = 18;
-
-    // Mirrors CanvasTextStyles.SectionChipPaddingX.
-    public const double SectionChipPaddingX = 8;
-
-    // Mirrors CanvasTextStyles.SectionChipHeight, a screen size that equals world units at the export zoom.
-    public const double SectionChipHeight = 22;
-
     // Mirrors CanvasTextStyles.ChipCornerRadius.
     public const double ChipCornerRadius = 4;
 
