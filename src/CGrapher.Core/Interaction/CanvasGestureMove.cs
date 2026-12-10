@@ -3,18 +3,18 @@ using CGrapher.Core.Geometry;
 
 namespace CGrapher.Core.Interaction;
 
-/// <summary>Drags the selection roots with snapping and guides; a click without movement finishes the selection change.</summary>
+/// <summary>Drags the selection roots and selected wires' loose ends with snapping and guides; a click without movement finishes the selection change.</summary>
 internal sealed class CanvasGestureMove : CanvasGesture
 {
     private readonly GeoPoint start;
     private DiagramEditorMoveFeedback feedback = DiagramEditorMoveFeedback.NotMoved;
     private bool dragging;
 
-    public CanvasGestureMove(CanvasGestureContext context, string nodeId, GeoPoint world, bool toggle)
+    public CanvasGestureMove(CanvasGestureContext context, string objectId, GeoPoint world, bool toggle)
         : base(context)
     {
         start = world;
-        context.Editor.BeginMove(nodeId, world, toggle);
+        context.Editor.BeginMove(objectId, world, toggle);
     }
 
     public override CanvasGestureKind Kind => CanvasGestureKind.Move;

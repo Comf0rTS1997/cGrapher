@@ -294,6 +294,7 @@ public sealed partial class CanvasInteraction : ICanvasGestureHost, IDisposable
         CanvasHitKind.Port => CanvasCursor.Crosshair,
         CanvasHitKind.WireEnd or CanvasHitKind.SectionTitle or CanvasHitKind.Node => CanvasCursor.Move,
         CanvasHitKind.SectionBody when editor.SelectedIds.Contains(hit.Id) => CanvasCursor.Move,
+        CanvasHitKind.Wire when editor.Document.FindWire(hit.Id) is { IsFree: true } => CanvasCursor.Move,
         CanvasHitKind.Wire => CanvasCursor.Hand,
         _ => CanvasCursor.Default,
     };

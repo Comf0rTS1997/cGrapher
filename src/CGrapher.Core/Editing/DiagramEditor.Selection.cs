@@ -48,8 +48,8 @@ public sealed partial class DiagramEditor
         Notify(DiagramEditorChanges.Selection);
     }
 
-    /// <summary>Selects every node; wires are not included.</summary>
-    public void SelectAll() => Select(Document.Nodes.Select(node => node.Id));
+    /// <summary>Selects every node and wire.</summary>
+    public void SelectAll() => Select(Document.Nodes.Select(node => node.Id).Concat(Document.Wires.Select(wire => wire.Id)));
 
     public void ClearSelection()
     {
@@ -70,13 +70,14 @@ public sealed partial class DiagramEditor
         Notify(DiagramEditorChanges.Selection);
     }
 
-    /// <summary>Selection becomes the starting selection plus every node the world rectangle catches.</summary>
+    /// <summary>Selection becomes the starting selection plus every node and wire the world rectangle catches.</summary>
     public void UpdateMarquee(GeoRect marquee)
     {
         var baseIds = marqueeBase ?? throw NoGesture("marquee");
         selection.Clear();
         selection.UnionWith(baseIds.Where(Document.ContainsObject));
         selection.UnionWith(HitTester.NodesInMarquee(marquee).Select(node => node.Id));
+        selection.UnionWith(HitTester.WiresInMarquee(marquee).Select(wire => wire.Id));
         Notify(DiagramEditorChanges.Selection);
     }
 

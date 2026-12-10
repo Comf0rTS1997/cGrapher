@@ -108,7 +108,7 @@ public sealed class CanvasOverlayTests
     }
 
     [Fact]
-    public void ASelectedWireShowsEndHandlesOnlyUnderTheSelectTool()
+    public void ASelectedWireShowsEndHandlesOnlyUnderTheSelectAndWireTools()
     {
         var rig = new CanvasTestRig();
         var a = rig.AddRect(0, 0, 100, 50);
@@ -117,10 +117,23 @@ public sealed class CanvasOverlayTests
 
         var ends = rig.Canvas.GetOverlay().WireEndHandles;
         rig.View.ActiveTool = EditorTool.Wire;
+        var wireToolEnds = rig.Canvas.GetOverlay().WireEndHandles;
+        rig.View.ActiveTool = EditorTool.Pan;
 
         Assert.Equal(new CanvasOverlayWireEnd(DiagramWireEndRole.From, new GeoPoint(100, 25), 5), ends[0]);
         Assert.Equal(new CanvasOverlayWireEnd(DiagramWireEndRole.To, new GeoPoint(300, 25), 5), ends[1]);
+        Assert.Equal(ends, wireToolEnds);
         Assert.Empty(rig.Canvas.GetOverlay().WireEndHandles);
+    }
+
+    [Fact]
+    public void TheWireToolShowsNoCornerHandles()
+    {
+        var rig = new CanvasTestRig();
+        rig.Editor.Select(rig.AddRect(0, 0, 100, 50));
+        rig.View.ActiveTool = EditorTool.Wire;
+
+        Assert.Empty(rig.Canvas.GetOverlay().CornerHandles);
     }
 
     [Fact]

@@ -187,10 +187,10 @@ public sealed partial class CanvasView
         interaction?.ContextRequested(point);
     }
 
-    // The menu key opens the menu of the selected shapes, or of the canvas at its centre.
+    // The menu key opens the menu of the selected shapes and wires, or of the canvas at its centre.
     private GeoPoint KeyboardContextPoint()
     {
-        if (editor.SelectedNodes.Count > 0 && editor.FitSelectionBounds is { } bounds)
+        if (editor.SelectedIds.Count > 0 && editor.FitSelectionBounds is { } bounds)
         {
             return camera.WorldToScreen(bounds.Center);
         }

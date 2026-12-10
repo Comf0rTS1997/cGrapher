@@ -19,7 +19,7 @@ internal sealed class CanvasGestureConnect : CanvasGesture
         this.from = from;
         start = world;
         routing = context.Editor.Settings.DefaultWireRouting;
-        preview = Preview(world);
+        preview = Preview(world, bypassSnapping: true);
     }
 
     public override CanvasGestureKind Kind => CanvasGestureKind.Connect;
@@ -30,22 +30,23 @@ internal sealed class CanvasGestureConnect : CanvasGesture
 
     public override CanvasGesture Move(CanvasPointerInput input, GeoPoint world)
     {
-        preview = Preview(world);
+        preview = Preview(world, input.HasAlt);
         return this;
     }
 
+    // The drop point is the snapped loose end, so "No shape" leaves the wire where the preview showed it.
     public override void Release(CanvasPointerInput input, GeoPoint world)
     {
-        preview = Preview(world);
+        preview = Preview(world, input.HasAlt);
         if (preview.TargetNodeId is not null)
         {
             Context.Editor.AddWire(from, preview.ProposedEnd);
             return;
         }
 
-        if (Context.ScreenDistance(start, world) >= HitTestTolerances.NewWireEndMinDrag)
+        if (Context.ScreenDistance(start, world) >= HitTestTolerances.NewWireEndMinDrag && preview.ProposedEnd is DiagramWireEnd.Loose drop)
         {
-            Context.Host.OpenPicker(new CanvasPendingLink(from, world, preview.Geometry), input.Position);
+            Context.Host.OpenPicker(new CanvasPendingLink(from, drop.Point, preview.Geometry), input.Position);
         }
     }
 
@@ -55,5 +56,6 @@ internal sealed class CanvasGestureConnect : CanvasGesture
         overlay.SetLink(preview.Geometry.Path, target, preview.TargetSide);
     }
 
-    private DiagramEditorLinkPreview Preview(GeoPoint world) => Context.Editor.PreviewLink(from, world, Context.Zoom, routing);
+    private DiagramEditorLinkPreview Preview(GeoPoint world, bool bypassSnapping) =>
+        Context.Editor.PreviewLink(from, world, Context.Zoom, routing, bypassSnapping);
 }

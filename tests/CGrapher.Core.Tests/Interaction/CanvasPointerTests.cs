@@ -140,6 +140,84 @@ public sealed class CanvasPointerTests
     }
 
     [Fact]
+    public void AFreeWireDragsByItsBodyWithSnappingAndAltWhileAConnectedWireOnlySelects()
+    {
+        var rig = new CanvasTestRig();
+        var a = rig.AddRect(0, 0, 100, 50);
+        var b = rig.AddRect(300, 0, 100, 50);
+        var connected = rig.AddWire(a, DiagramPortSide.East, b, DiagramPortSide.West);
+        var free = rig.Editor.AddWire(Loose(500, 300), Loose(700, 300)).Id;
+        rig.Editor.ClearSelection();
+
+        rig.Move(600, 300);
+        var freeCursor = rig.Canvas.Cursor;
+        rig.Move(200, 25);
+        var connectedCursor = rig.Canvas.Cursor;
+        rig.Press(600, 300);
+        var gesture = rig.Canvas.Gesture;
+        rig.Move(611, 318);
+        rig.Move(623, 337);
+        rig.Release(623, 337);
+        var snapped = rig.Editor.Document.GetWire(free);
+        rig.Drag(620, 340, 633, 347, CanvasModifiers.Alt);
+        rig.Drag(200, 25, 260, 125);
+
+        Assert.Equal(CanvasCursor.Move, freeCursor);
+        Assert.Equal(CanvasCursor.Hand, connectedCursor);
+        Assert.Equal(CanvasGestureKind.Move, gesture);
+        Assert.Equal((Loose(520, 340), Loose(720, 340)), (snapped.From, snapped.To));
+        var unsnapped = rig.Editor.Document.GetWire(free);
+        Assert.Equal((Loose(533, 347), Loose(733, 347)), (unsnapped.From, unsnapped.To));
+        Assert.Equal(new DiagramWireEnd.Attached(a, DiagramPortSide.East), rig.Editor.Document.GetWire(connected).From);
+        Assert.Equal([connected], rig.Editor.SelectedIds);
+        rig.Editor.Undo();
+        Assert.Equal((Loose(520, 340), Loose(720, 340)), (rig.Editor.Document.GetWire(free).From, rig.Editor.Document.GetWire(free).To));
+    }
+
+    [Fact]
+    public void DraggingASelectionCarriesTheLooseEndsOfItsSelectedWires()
+    {
+        var rig = new CanvasTestRig();
+        var a = rig.AddRect(0, 0, 100, 50);
+        var free = rig.Editor.AddWire(Loose(300, 300), Loose(500, 300)).Id;
+        var hanging = rig.Editor.AddWire(new DiagramWireEnd.Attached(a, DiagramPortSide.East), Loose(300, 100)).Id;
+        var unselected = rig.Editor.AddWire(new DiagramWireEnd.Attached(a, DiagramPortSide.South), Loose(50, 400)).Id;
+
+        rig.Click(50, 25);
+        rig.Click(400, 300, CanvasModifiers.Shift);
+        rig.Editor.AddToSelection([hanging]);
+        rig.Drag(50, 25, 150, 125);
+
+        AssertPoint(100, 100, rig.Node(a).Bounds.TopLeft);
+        Assert.Equal((Loose(400, 400), Loose(600, 400)), (rig.Editor.Document.GetWire(free).From, rig.Editor.Document.GetWire(free).To));
+        Assert.Equal(new DiagramWireEnd.Attached(a, DiagramPortSide.East), rig.Editor.Document.GetWire(hanging).From);
+        Assert.Equal(Loose(400, 200), rig.Editor.Document.GetWire(hanging).To);
+        Assert.Equal(Loose(50, 400), rig.Editor.Document.GetWire(unselected).To);
+        Assert.Equal(new HashSet<string> { a, free, hanging }, rig.Editor.SelectedIds);
+        rig.Editor.Undo();
+        Assert.Equal(Loose(300, 300), rig.Editor.Document.GetWire(free).From);
+        Assert.Equal(Loose(300, 100), rig.Editor.Document.GetWire(hanging).To);
+        AssertPoint(0, 0, rig.Node(a).Bounds.TopLeft);
+    }
+
+    [Fact]
+    public void EscapeCancelsAFreeWireMove()
+    {
+        var rig = new CanvasTestRig();
+        var free = rig.Editor.AddWire(Loose(500, 300), Loose(700, 300)).Id;
+
+        rig.Press(600, 300);
+        rig.Move(700, 400);
+        var moved = rig.Editor.Document.GetWire(free).From;
+        rig.Key(CanvasKey.Escape);
+        rig.Release(700, 400);
+
+        Assert.Equal(Loose(600, 400), moved);
+        Assert.Equal(Loose(500, 300), rig.Editor.Document.GetWire(free).From);
+        Assert.Equal(CanvasGestureKind.None, rig.Canvas.Gesture);
+    }
+
+    [Fact]
     public void CornerResizeWithShiftKeepsTheAspectRatio()
     {
         var rig = new CanvasTestRig();
@@ -347,6 +425,52 @@ public sealed class CanvasPointerTests
         rig.Release(520, 220);
 
         Assert.Equal(new HashSet<string> { a, section }, rig.Editor.SelectedIds);
+    }
+
+    [Fact]
+    public void MarqueeCatchesEnclosedWiresAndTheMixedSelectionMovesTogether()
+    {
+        var rig = new CanvasTestRig();
+        var a = rig.AddRect(0, 0, 100, 50);
+        var b = rig.AddRect(300, 0, 100, 50);
+        var connected = rig.AddWire(a, DiagramPortSide.East, b, DiagramPortSide.West);
+        var hanging = rig.Editor.AddWire(new DiagramWireEnd.Attached(b, DiagramPortSide.South), Loose(350, 200)).Id;
+        var free = rig.Editor.AddWire(Loose(500, 100), Loose(700, 200)).Id;
+        rig.Editor.ClearSelection();
+
+        rig.Drag(-20, -20, 420, 120);
+        var caught = rig.Editor.SelectedIds.ToHashSet();
+        rig.Drag(480, 80, 720, 220, CanvasModifiers.Shift);
+        var added = rig.Editor.SelectedIds.ToHashSet();
+        rig.Drag(50, 25, 150, 125);
+
+        Assert.Equal(new HashSet<string> { a, b, connected }, caught);
+        Assert.Equal(new HashSet<string> { a, b, connected, free }, added);
+        AssertPoint(100, 100, rig.Node(a).Bounds.TopLeft);
+        AssertPoint(400, 100, rig.Node(b).Bounds.TopLeft);
+        Assert.Equal((Loose(600, 200), Loose(800, 300)), (rig.Editor.Document.GetWire(free).From, rig.Editor.Document.GetWire(free).To));
+        Assert.Equal(Loose(350, 200), rig.Editor.Document.GetWire(hanging).To);
+        Assert.Equal(new DiagramWireEnd.Attached(a, DiagramPortSide.East), rig.Editor.Document.GetWire(connected).From);
+    }
+
+    [Fact]
+    public void CtrlASelectsWiresTooSoDeletingClearsTheCanvas()
+    {
+        var rig = new CanvasTestRig();
+        var a = rig.AddRect(0, 0, 100, 50);
+        rig.Editor.AddWire(new DiagramWireEnd.Attached(a, DiagramPortSide.East), Loose(300, 200));
+        rig.Editor.AddWire(Loose(500, 100), Loose(700, 200));
+        rig.Editor.ClearSelection();
+
+        rig.Key(CanvasKey.A, CanvasModifiers.Control);
+        var selected = rig.Editor.SelectedIds.Count;
+
+        // The Delete key itself runs the window's Delete command, which calls the same editor operation as Backspace.
+        rig.Key(CanvasKey.Back);
+
+        Assert.Equal(3, selected);
+        Assert.Empty(rig.Editor.Document.Nodes);
+        Assert.Empty(rig.Editor.Document.Wires);
     }
 
     [Fact]

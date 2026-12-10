@@ -152,8 +152,116 @@ public sealed class EditorClipboardTests
         editor.Copy();
         editor.Duplicate();
 
+        Assert.False(editor.CanCopy);
         Assert.False(editor.CanPaste);
         Assert.Single(editor.Document.Wires);
+    }
+
+    [Fact]
+    public void AFreeWireAloneIsCopiedPastedAndDuplicatedWithItsLooseEndsOffset()
+    {
+        var editor = NewEditor();
+        var wire = editor.AddWire(Loose(100, 100), Loose(300, 200));
+        editor.SetLabel(wire.Id, "free");
+        editor.SetWireRouting(DiagramRouting.Curved);
+
+        Assert.True(editor.CanCopy);
+        editor.Copy();
+        editor.Paste();
+        var pasted = editor.Document.GetWire(Assert.Single(editor.SelectedIds));
+        editor.Duplicate();
+        var duplicate = editor.Document.GetWire(Assert.Single(editor.SelectedIds));
+
+        Assert.Equal(3, editor.Document.Wires.Count);
+        Assert.Equal((Loose(124, 124), Loose(324, 224)), (pasted.From, pasted.To));
+        Assert.Equal((Loose(148, 148), Loose(348, 248)), (duplicate.From, duplicate.To));
+        Assert.NotEqual(wire.Id, pasted.Id);
+        Assert.Equal(("free", DiagramRouting.Curved), (pasted.Label, pasted.Routing));
+        Assert.Equal(("free", DiagramRouting.Curved), (duplicate.Label, duplicate.Routing));
+    }
+
+    [Fact]
+    public void CutRemovesAFreeWireAndPasteAtCentresItOnTheGridNearThePoint()
+    {
+        var editor = NewEditor();
+        editor.AddWire(Loose(0, 0), Loose(200, 100));
+
+        editor.Cut();
+        Assert.Empty(editor.Document.Wires);
+        editor.PasteAt(new GeoPoint(1003, 1002));
+
+        var pasted = editor.Document.GetWire(Assert.Single(editor.SelectedIds));
+        Assert.Equal((Loose(900, 950), Loose(1100, 1050)), (pasted.From, pasted.To));
+    }
+
+    [Fact]
+    public void AMixedSelectionCopiesNodesTheirWiresAndTheSelectedFreeWiresAndSelectsThemAfterPasting()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(100, 100));
+        var b = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(500, 100));
+        var outside = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(100, 600));
+        var inner = editor.AddWire(Attached(a.Id), Attached(b.Id));
+        editor.AddWire(Attached(b.Id), Loose(900, 100));
+        var leaving = editor.AddWire(Attached(a.Id), Attached(outside.Id));
+        var free = editor.AddWire(Loose(100, 400), Loose(500, 400));
+        editor.AddWire(Loose(100, 800), Loose(500, 800));
+        editor.Select([a.Id, b.Id, inner.Id, leaving.Id, free.Id]);
+
+        Assert.True(editor.CanCopy);
+        editor.Copy();
+        editor.Paste();
+
+        var pastedIds = editor.SelectedIds;
+        var pastedNodes = editor.SelectedNodes;
+        var pastedWires = editor.Document.Wires.Skip(5).ToArray();
+        Assert.Equal(2, pastedNodes.Count);
+        Assert.Equal(3, pastedWires.Length);
+        Assert.Equal(inner with { Id = pastedWires[0].Id, From = Attached(pastedNodes[0].Id), To = Attached(pastedNodes[1].Id) }, pastedWires[0]);
+        Assert.Equal((Attached(pastedNodes[1].Id), Loose(924, 124)), (pastedWires[1].From, pastedWires[1].To));
+        Assert.Equal((Loose(124, 424), Loose(524, 424)), (pastedWires[2].From, pastedWires[2].To));
+        Assert.Equal(new HashSet<string> { pastedNodes[0].Id, pastedNodes[1].Id, pastedWires[0].Id, pastedWires[2].Id }, pastedIds);
+        Assert.DoesNotContain(pastedWires, wire => wire.To.AttachedNodeId == outside.Id);
+    }
+
+    [Fact]
+    public void SelectAllCopiesEveryWireAndAWireSelectedWithoutItsNodeIsLeftOut()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+        var b = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(480, 40));
+        var connected = editor.AddWire(Attached(a.Id), Attached(b.Id));
+        editor.AddWire(Attached(b.Id), Loose(900, 300));
+        var free = editor.AddWire(Loose(0, 600), Loose(300, 600));
+
+        editor.SelectAll();
+        editor.Duplicate();
+        var duplicated = editor.SelectedIds.Count;
+        editor.Select([a.Id, connected.Id, free.Id]);
+        editor.Duplicate();
+
+        Assert.Equal(5, duplicated);
+        Assert.Equal(12, editor.Document.Nodes.Count + editor.Document.Wires.Count);
+        Assert.Equal(2, editor.SelectedIds.Count);
+        Assert.Single(editor.SelectedWires, wire => wire.IsFree);
+    }
+
+    [Fact]
+    public void PasteAtCountsFreeWiresInTheCentredBoundsButNotWiresHangingOnNodes()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+        editor.AddWire(Attached(a.Id), Loose(2000, 2000));
+        var free = editor.AddWire(Loose(0, 200), Loose(160, 200));
+        editor.Select([a.Id, free.Id]);
+        editor.Copy();
+
+        editor.PasteAt(new GeoPoint(1080, 1100));
+
+        var pastedNode = Assert.Single(editor.SelectedNodes);
+        AssertRect(1000, 1000, 160, 80, pastedNode.Bounds);
+        var pastedFree = editor.Document.GetWire(Assert.Single(editor.SelectedIds, id => id != pastedNode.Id));
+        Assert.Equal((Loose(1000, 1200), Loose(1160, 1200)), (pastedFree.From, pastedFree.To));
     }
 
     [Fact]

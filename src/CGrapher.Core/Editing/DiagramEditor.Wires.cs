@@ -2,6 +2,7 @@ using CGrapher.Core.Geometry;
 using CGrapher.Core.HitTesting;
 using CGrapher.Core.Model;
 using CGrapher.Core.Routing;
+using CGrapher.Core.Snapping;
 
 namespace CGrapher.Core.Editing;
 
@@ -19,18 +20,22 @@ public sealed partial class DiagramEditor
         return wire;
     }
 
-    /// <summary>Snaps a dragged wire end to the node and port near the pointer and builds the preview path.</summary>
-    public DiagramEditorLinkPreview PreviewLink(DiagramWireEnd fixedEnd, GeoPoint pointer, double zoom, DiagramRouting routing)
+    /// <summary>Snaps a dragged wire end to the node and port near the pointer, else to the grid unless bypassed, and builds the preview path.</summary>
+    public DiagramEditorLinkPreview PreviewLink(DiagramWireEnd fixedEnd, GeoPoint pointer, double zoom, DiagramRouting routing, bool bypassSnapping)
     {
         ValidateEnd(fixedEnd);
         var snapDistance = HitTestTolerances.ToWorld(HitTestTolerances.PortSnap, zoom);
         var target = HitTester.NodeAt(pointer, snapDistance, fixedEnd.AttachedNodeId);
         var side = target is null ? null : ShapePorts.NearestPort(target, pointer, snapDistance);
-        DiagramWireEnd proposed = target is null ? new DiagramWireEnd.Loose(pointer) : new DiagramWireEnd.Attached(target.Id, side);
+        DiagramWireEnd proposed = target is null ? LooseEndAt(pointer, bypassSnapping) : new DiagramWireEnd.Attached(target.Id, side);
         var terminals = WireRouter.ResolveTerminals(Document, fixedEnd, proposed);
         var geometry = WireRouter.Build(routing, DiagramWire.DefaultWidth, false, false, terminals);
         return new DiagramEditorLinkPreview(target?.Id, side, proposed, geometry);
     }
+
+    /// <summary>Loose wire end at the point, snapped to the grid like moves unless Alt bypasses it.</summary>
+    public DiagramWireEnd.Loose LooseEndAt(GeoPoint point, bool bypassSnapping) =>
+        new(bypassSnapping ? point : SnapGrid.Snap(point, settings.SnapToGrid));
 
     /// <summary>"No shape" in the picker: the dragged wire keeps a loose end at the drop point.</summary>
     public DiagramWire AddWireWithLooseEnd(DiagramWireEnd.Attached from, GeoPoint point) => AddWire(from, new DiagramWireEnd.Loose(point));
@@ -184,6 +189,31 @@ public sealed partial class DiagramEditor
         var stepped = Math.Round(width / DiagramWire.WidthStep, MidpointRounding.AwayFromZero) * DiagramWire.WidthStep;
         return Math.Clamp(stepped, DiagramWire.MinWidth, DiagramWire.MaxWidth);
     }
+
+    /// <summary>Zero-size boxes at the wire's loose ends, so bounds unions count them like corners.</summary>
+    private static IEnumerable<GeoRect> LooseEndBoxes(DiagramWire wire)
+    {
+        if (wire.From is DiagramWireEnd.Loose from)
+        {
+            yield return new GeoRect(from.Point.X, from.Point.Y, 0, 0);
+        }
+
+        if (wire.To is DiagramWireEnd.Loose to)
+        {
+            yield return new GeoRect(to.Point.X, to.Point.Y, 0, 0);
+        }
+    }
+
+    private static bool HasLooseEnd(DiagramWire wire) => wire.From is DiagramWireEnd.Loose || wire.To is DiagramWireEnd.Loose;
+
+    private static DiagramWire ShiftLooseEnds(DiagramWire wire, GeoPoint offset) => wire with
+    {
+        From = ShiftLooseEnd(wire.From, offset),
+        To = ShiftLooseEnd(wire.To, offset),
+    };
+
+    private static DiagramWireEnd ShiftLooseEnd(DiagramWireEnd end, GeoPoint offset) =>
+        end is DiagramWireEnd.Loose loose ? new DiagramWireEnd.Loose(loose.Point + offset) : end;
 
     private void UpdateSelectedWires(Func<DiagramWire, DiagramWire> change)
     {

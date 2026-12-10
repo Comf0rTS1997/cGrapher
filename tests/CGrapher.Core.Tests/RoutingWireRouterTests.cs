@@ -54,6 +54,56 @@ public sealed class RoutingWireRouterTests
     }
 
     [Fact]
+    public void LooseEndsFaceEachOtherAlongTheLongerAxisWithTiesGoingHorizontal()
+    {
+        var wide = WireRouter.ResolveTerminals(document, Loose(0, 0), Loose(200, 100));
+        var tall = WireRouter.ResolveTerminals(document, Loose(0, 0), Loose(50, -200));
+        var tie = WireRouter.ResolveTerminals(document, Loose(100, 100), Loose(0, 0));
+
+        Assert.Equal(new WireTerminals(new GeoPoint(0, 0), DiagramPortSide.East, new GeoPoint(200, 100), DiagramPortSide.West), wide);
+        Assert.Equal(new WireTerminals(new GeoPoint(0, 0), DiagramPortSide.North, new GeoPoint(50, -200), DiagramPortSide.South), tall);
+        Assert.Equal((DiagramPortSide.West, DiagramPortSide.East), (tie.StartSide, tie.EndSide));
+    }
+
+    [Fact]
+    public void LooseWiresRouteAsAZElbowAnSCurveOrAStraightLine()
+    {
+        var wide = WireRouter.ResolveTerminals(document, Loose(0, 0), Loose(200, 100));
+        var tall = WireRouter.ResolveTerminals(document, Loose(0, 0), Loose(50, 200));
+        var handle = Math.Sqrt(50_000) * .45;
+
+        var curve = Assert.IsType<GeoCubicTo>(WireRouter.Route(DiagramRouting.Curved, wide).Path.Commands[1]);
+
+        AssertPoints([new(0, 0), new(22, 0), new(100, 0), new(100, 100), new(178, 100), new(200, 100)], WireRouter.ElbowPoints(wide));
+        AssertPoints([new(0, 0), new(0, 22), new(0, 100), new(50, 100), new(50, 178), new(50, 200)], WireRouter.ElbowPoints(tall));
+        AssertPoint(handle, 0, curve.Control1);
+        AssertPoint(200 - handle, 100, curve.Control2);
+        Assert.Equal("M0 0L200 100", WireRouter.Route(DiagramRouting.Straight, wide).Path.ToSvgData());
+    }
+
+    [Theory]
+    [InlineData(DiagramRouting.Elbow)]
+    [InlineData(DiagramRouting.Curved)]
+    [InlineData(DiagramRouting.Straight)]
+    public void FreeWiresBuildInEveryRoutingWithArrowsOnTheirLooseEnds(DiagramRouting routing)
+    {
+        var wire = Wire("w", Loose(0, 0), Loose(50, 200)) with
+        {
+            Routing = routing,
+            ArrowStart = true,
+        };
+        var pullBack = WireRouter.ArrowInset * WireArrowHead.Length(wire.Width);
+
+        var geometry = WireRouter.Build(document, wire);
+
+        Assert.Equal(new WireTerminals(new GeoPoint(0, 0), DiagramPortSide.South, new GeoPoint(50, 200), DiagramPortSide.North), geometry.Terminals);
+        Assert.Equal([new GeoPoint(50, 200), new GeoPoint(0, 0)], geometry.ArrowHeads.Select(arrow => arrow.Tip));
+        Assert.Equal(pullBack, geometry.Polyline[0].DistanceTo(new GeoPoint(0, 0)), 9);
+        Assert.Equal(pullBack, geometry.Polyline[^1].DistanceTo(new GeoPoint(50, 200)), 9);
+        Assert.All(geometry.Polyline, point => Assert.True(double.IsFinite(point.X) && double.IsFinite(point.Y)));
+    }
+
+    [Fact]
     public void ElbowBetweenFacingHorizontalPortsTurnsAtTheMiddle()
     {
         var points = WireRouter.ElbowPoints(new WireTerminals(new(100, 25), DiagramPortSide.East, new(300, 125), DiagramPortSide.West));
@@ -83,6 +133,16 @@ public sealed class RoutingWireRouterTests
         var points = WireRouter.ElbowPoints(new WireTerminals(new(50, 250), DiagramPortSide.South, new(150, 0), DiagramPortSide.North));
 
         AssertPoints([new(50, 250), new(50, 272), new(100, 272), new(100, -22), new(150, -22), new(150, 0)], points);
+    }
+
+    [Fact]
+    public void ElbowBetweenCloseFacingEndsSplitsTheGapAndTurnsOnceInTheMiddle()
+    {
+        var horizontal = WireRouter.ElbowPoints(new WireTerminals(new(40, 0), DiagramPortSide.East, new(75, 25), DiagramPortSide.West));
+        var vertical = WireRouter.ElbowPoints(new WireTerminals(new(0, 30), DiagramPortSide.North, new(20, 0), DiagramPortSide.South));
+
+        AssertPoints([new(40, 0), new(57.5, 0), new(57.5, 0), new(57.5, 25), new(57.5, 25), new(75, 25)], horizontal);
+        AssertPoints([new(0, 30), new(0, 15), new(0, 15), new(20, 15), new(20, 15), new(20, 0)], vertical);
     }
 
     [Fact]

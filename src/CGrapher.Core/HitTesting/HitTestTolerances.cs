@@ -18,7 +18,7 @@ public static class HitTestTolerances
     /// <summary>Pointer travel before a press becomes a drag.</summary>
     public const double DragSlop = 3;
 
-    /// <summary>A new wire dropped on empty canvas closer than this to its start is discarded.</summary>
+    /// <summary>A new wire dropped on empty canvas, or a free wire released anywhere, closer than this to its start is discarded.</summary>
     public const double NewWireEndMinDrag = 40;
 
     /// <summary>A draw gesture smaller than this in both directions places a default-size node.</summary>

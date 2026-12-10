@@ -34,6 +34,21 @@ public sealed class SerializationTests
     }
 
     [Fact]
+    public void AFreeWireRoundTripsWithBothLooseEnds()
+    {
+        var editor = NewEditor();
+        var wire = editor.AddWire(Loose(10.5, 20), Loose(300, -40));
+        editor.SetLabel(wire.Id, "free");
+        editor.SetWireRouting(DiagramRouting.Straight);
+
+        var loaded = serializer.Deserialize(editor.Serialize());
+
+        var roundTripped = Assert.Single(loaded.Wires);
+        Assert.Equal(editor.Document.GetWire(wire.Id), roundTripped);
+        Assert.True(roundTripped.IsFree);
+    }
+
+    [Fact]
     public void FileIsVersionedCamelCaseJsonWithExplicitParents()
     {
         var editor = BuildRichDiagram(out _);

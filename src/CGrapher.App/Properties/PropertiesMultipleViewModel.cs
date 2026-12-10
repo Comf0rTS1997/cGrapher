@@ -77,10 +77,16 @@ public sealed partial class PropertiesMultipleViewModel : ObservableObject
         return roles.Length == 1 ? roles[0] : null;
     }
 
+    // Kinds with no selected item are left out, so a wire-only selection reads "3 wires" rather than "0 shapes · 3 wires".
     private string BuildSubtitle(IReadOnlyList<DiagramNode> nodes, IReadOnlyList<DiagramWire> wires)
     {
         var sections = nodes.Count(node => node.IsSection);
-        var parts = new List<string> { strings.Plural(nodes.Count - sections, CountKeys.Shape) };
+        var parts = new List<string>();
+        if (nodes.Count > sections)
+        {
+            parts.Add(strings.Plural(nodes.Count - sections, CountKeys.Shape));
+        }
+
         if (sections > 0)
         {
             parts.Add(strings.Plural(sections, CountKeys.Section));

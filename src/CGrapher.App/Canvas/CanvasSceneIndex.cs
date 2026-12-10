@@ -32,7 +32,7 @@ internal sealed class CanvasSceneIndex(DiagramEditor editor)
     /// <summary>Sections outermost first, which is their draw order.</summary>
     public IReadOnlyList<DiagramNode> SectionsByDepth => sectionsByDepth ??= editor.Sections.SectionsByDepth();
 
-    /// <summary>Bounds of all nodes, or null for an empty document.</summary>
+    /// <summary>Bounds of all nodes and wire routes, or null for an empty document.</summary>
     public GeoRect? ContentBounds
     {
         get

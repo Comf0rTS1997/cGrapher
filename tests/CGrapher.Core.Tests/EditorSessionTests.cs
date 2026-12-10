@@ -37,7 +37,7 @@ public sealed class EditorSessionTests
     }
 
     [Fact]
-    public void SelectionOperationsValidateIdsAndSelectAllSkipsWires()
+    public void SelectionOperationsValidateIdsAndSelectAllIncludesWires()
     {
         var editor = NewEditor();
         var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
@@ -45,7 +45,7 @@ public sealed class EditorSessionTests
         var wire = editor.AddWire(Attached(a.Id), Attached(b.Id));
 
         editor.SelectAll();
-        Assert.True(editor.SelectedIds.SetEquals([a.Id, b.Id]));
+        Assert.True(editor.SelectedIds.SetEquals([a.Id, b.Id, wire.Id]));
 
         editor.ToggleSelection(a.Id);
         editor.AddToSelection([wire.Id]);
@@ -73,6 +73,49 @@ public sealed class EditorSessionTests
         editor.UpdateMarquee(new GeoRect(-10, -10, 20, 20));
         editor.EndMarquee();
         Assert.Equal([a.Id], editor.SelectedIds);
+    }
+
+    [Fact]
+    public void SelectAllThenDeleteClearsTheCanvasIncludingFreeWires()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+        editor.AddWire(Attached(a.Id), Loose(400, 300));
+        editor.AddWire(Loose(0, 600), Loose(300, 600));
+
+        editor.SelectAll();
+        editor.DeleteSelection();
+
+        Assert.Empty(editor.Document.Nodes);
+        Assert.Empty(editor.Document.Wires);
+        Assert.Empty(editor.SelectedIds);
+    }
+
+    [Fact]
+    public void MarqueeCatchesWiresOnlyWhenTheirWholeRouteIsInsideAndAddsToTheStartingSelection()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+        var b = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(480, 40));
+        var connected = editor.AddWire(Attached(a.Id, DiagramPortSide.East), Attached(b.Id, DiagramPortSide.West));
+        var inside = editor.AddWire(Loose(0, 300), Loose(200, 400));
+        var crossing = editor.AddWire(Loose(100, 300), Loose(900, 400));
+        editor.ClearSelection();
+
+        editor.BeginMarquee(false);
+        editor.UpdateMarquee(new GeoRect(-10, 290, 300, 120));
+        var freeOnly = editor.SelectedIds.ToHashSet();
+        editor.UpdateMarquee(new GeoRect(-10, -10, 700, 500));
+        editor.EndMarquee();
+        var everything = editor.SelectedIds.ToHashSet();
+        editor.Select(crossing.Id);
+        editor.BeginMarquee(true);
+        editor.UpdateMarquee(new GeoRect(160, 30, 240, 20));
+        editor.EndMarquee();
+
+        Assert.Equal(new HashSet<string> { inside.Id }, freeOnly);
+        Assert.Equal(new HashSet<string> { a.Id, b.Id, connected.Id, inside.Id }, everything);
+        Assert.Equal(new HashSet<string> { crossing.Id, connected.Id }, editor.SelectedIds);
     }
 
     [Fact]
@@ -188,5 +231,22 @@ public sealed class EditorSessionTests
         AssertRect(0, 0, 160, 80, editor.FitSelectionBounds!.Value);
         editor.ClearSelection();
         AssertRect(0, 0, 560, 280, editor.FitSelectionBounds!.Value);
+    }
+
+    [Fact]
+    public void BoundsHelpersCountWireRoutesSoFreeAndHalfLooseWiresAreFramed()
+    {
+        var editor = NewEditor();
+        var free = editor.AddWire(Loose(-500, 0), Loose(-300, 100));
+        var freeOnly = editor.ContentBounds;
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+        editor.AddWire(Attached(a.Id, DiagramPortSide.East), Loose(900, 500));
+        editor.Select(free.Id);
+
+        AssertRect(-500, 0, 200, 100, freeOnly!.Value);
+        AssertRect(-500, 0, 1400, 500, editor.ContentBounds!.Value);
+        AssertRect(-500, 0, 200, 100, editor.FitSelectionBounds!.Value);
+        editor.Select([free.Id, a.Id]);
+        AssertRect(-500, 0, 660, 100, editor.FitSelectionBounds!.Value);
     }
 }

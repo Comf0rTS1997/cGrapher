@@ -66,12 +66,13 @@ internal sealed class CanvasContextMenu(DiagramEditor editor, CanvasViewState vi
         var single = editor.SelectedIds.Count == 1;
         var hasNodes = nodes.Count > 0;
         var hasSection = nodes.Any(node => node.IsSection);
+        var canCopy = editor.CanCopy;
         var menu = new MenuFlyout();
         var renames = hasSection && single;
         Add(menu, renames ? Item.Rename : Item.EditText, renames ? RenameGlyph : EditGlyph, true, single, () => editLabel(editor.SelectedIds.First()));
         menu.Items.Add(new MenuFlyoutSeparator());
-        Add(menu, Item.Cut, CutGlyph, true, hasNodes, editor.Cut);
-        Add(menu, Item.Copy, CopyGlyph, true, hasNodes, editor.Copy);
+        Add(menu, Item.Cut, CutGlyph, true, canCopy, editor.Cut);
+        Add(menu, Item.Copy, CopyGlyph, true, canCopy, editor.Copy);
 
         // A section body is a place to paste into, like the canvas around it.
         if (request.Target == CanvasContextTarget.Section)
@@ -79,7 +80,7 @@ internal sealed class CanvasContextMenu(DiagramEditor editor, CanvasViewState vi
             Add(menu, Item.Paste, PasteGlyph, true, editor.CanPaste, () => editor.PasteAt(request.WorldPoint));
         }
 
-        Add(menu, Item.Duplicate, DuplicateGlyph, true, hasNodes, editor.Duplicate);
+        Add(menu, Item.Duplicate, DuplicateGlyph, true, canCopy, editor.Duplicate);
         menu.Items.Add(new MenuFlyoutSeparator());
         Add(menu, Item.WrapInSection, SectionGlyph, true, hasNodes, () => editor.WrapInSection());
         if (hasSection)

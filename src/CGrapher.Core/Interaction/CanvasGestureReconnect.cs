@@ -6,7 +6,7 @@ using CGrapher.Core.Routing;
 
 namespace CGrapher.Core.Interaction;
 
-/// <summary>Drags an end of the selected wire onto a node port or a loose point.</summary>
+/// <summary>Drags an end of the selected wire onto a node port or a loose point, snapped to the grid unless Alt is held.</summary>
 internal sealed class CanvasGestureReconnect : CanvasGesture
 {
     private readonly string wireId;
@@ -27,7 +27,7 @@ internal sealed class CanvasGestureReconnect : CanvasGesture
         fixedEnd = wire.GetEnd(role == DiagramWireEndRole.To ? DiagramWireEndRole.From : DiagramWireEndRole.To);
         routing = wire.Routing;
         pressPoint = world;
-        preview = Preview(role == DiagramWireEndRole.To ? terminals.End : terminals.Start);
+        preview = Preview(role == DiagramWireEndRole.To ? terminals.End : terminals.Start, bypassSnapping: true);
     }
 
     public override CanvasGestureKind Kind => CanvasGestureKind.Reconnect;
@@ -43,13 +43,13 @@ internal sealed class CanvasGestureReconnect : CanvasGesture
         moved |= Context.ScreenDistance(pressPoint, world) >= HitTestTolerances.DragSlop;
         if (moved)
         {
-            preview = Preview(world);
+            preview = Preview(world, input.HasAlt);
         }
 
         return this;
     }
 
-    // A click on an end handle changes nothing; only a drag re-attaches the end.
+    // A click on an end handle changes nothing; only a drag re-attaches the end, and never onto the other loose end.
     public override void Release(CanvasPointerInput input, GeoPoint world)
     {
         if (!moved)
@@ -57,8 +57,11 @@ internal sealed class CanvasGestureReconnect : CanvasGesture
             return;
         }
 
-        preview = Preview(world);
-        Context.Editor.ReconnectWireEnd(wireId, role, preview.ProposedEnd);
+        preview = Preview(world, input.HasAlt);
+        if (preview.ProposedEnd != fixedEnd)
+        {
+            Context.Editor.ReconnectWireEnd(wireId, role, preview.ProposedEnd);
+        }
     }
 
     public override void AddOverlay(CanvasOverlayBuilder overlay)
@@ -68,5 +71,6 @@ internal sealed class CanvasGestureReconnect : CanvasGesture
         overlay.SetGhostWire(wireId);
     }
 
-    private DiagramEditorLinkPreview Preview(GeoPoint world) => Context.Editor.PreviewLink(fixedEnd, world, Context.Zoom, routing);
+    private DiagramEditorLinkPreview Preview(GeoPoint world, bool bypassSnapping) =>
+        Context.Editor.PreviewLink(fixedEnd, world, Context.Zoom, routing, bypassSnapping);
 }

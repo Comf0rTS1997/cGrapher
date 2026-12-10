@@ -345,6 +345,81 @@ public sealed class EditorGestureTests
     }
 
     [Fact]
+    public void MovingAFreeWireShiftsBothEndsSnapsItsBoundsAndRecordsOneStep()
+    {
+        var editor = NewEditor();
+        var wire = editor.AddWire(Loose(3, 7), Loose(203, 107));
+
+        editor.BeginMove(wire.Id, new GeoPoint(100, 50), false);
+        editor.UpdateMove(new GeoPoint(144, 79), 1, false);
+        var moving = editor.MovingIds.ToArray();
+        editor.EndMove();
+        var moved = editor.Document.GetWire(wire.Id);
+        editor.Undo();
+        var undone = editor.Document.GetWire(wire.Id);
+        editor.Undo();
+
+        Assert.Empty(moving);
+        Assert.Equal((Loose(50, 40), Loose(250, 140)), (moved.From, moved.To));
+        Assert.Equal(wire, undone);
+        Assert.Empty(editor.Document.Wires);
+    }
+
+    [Fact]
+    public void CancellingAMoveRestoresTheLooseEndsAndKeepsAttachedEnds()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+        var hanging = editor.AddWire(Attached(a.Id), Loose(400, 300));
+        editor.Select([a.Id, hanging.Id]);
+
+        editor.BeginMove(a.Id, new GeoPoint(80, 40), false);
+        editor.UpdateMove(new GeoPoint(180, 140), 1, true);
+        var moved = editor.Document.GetWire(hanging.Id);
+        editor.CancelMove();
+
+        Assert.Equal((Attached(a.Id), Loose(500, 400)), (moved.From, moved.To));
+        Assert.Equal(hanging, editor.Document.GetWire(hanging.Id));
+        AssertPoint(0, 0, editor.Document.GetNode(a.Id).Bounds.TopLeft);
+    }
+
+    [Fact]
+    public void ClickingOneOfSeveralSelectedObjectsThroughAFreeWireSelectsItAlone()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+        var wire = editor.AddWire(Loose(300, 300), Loose(500, 300));
+        editor.Select([a.Id, wire.Id]);
+
+        editor.BeginMove(wire.Id, new GeoPoint(400, 300), false);
+        editor.EndMove();
+
+        Assert.Equal([wire.Id], editor.SelectedIds);
+    }
+
+    [Fact]
+    public void NudgeShiftsTheLooseEndsOfSelectedWiresAsOneStep()
+    {
+        var editor = NewEditor();
+        var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
+        var free = editor.AddWire(Loose(300, 300), Loose(500, 300));
+        var hanging = editor.AddWire(Attached(a.Id), Loose(400, 100));
+        editor.Select([free.Id, hanging.Id]);
+
+        editor.Nudge(1, 0);
+        editor.Nudge(0, 10);
+        editor.CompleteNudge();
+        var nudgedFree = editor.Document.GetWire(free.Id);
+        var nudgedHanging = editor.Document.GetWire(hanging.Id);
+        editor.Undo();
+
+        Assert.Equal((Loose(301, 310), Loose(501, 310)), (nudgedFree.From, nudgedFree.To));
+        Assert.Equal((Attached(a.Id), Loose(401, 110)), (nudgedHanging.From, nudgedHanging.To));
+        Assert.Equal(free, editor.Document.GetWire(free.Id));
+        Assert.Equal(hanging, editor.Document.GetWire(hanging.Id));
+    }
+
+    [Fact]
     public void PointerMovesThatKeepTheSnappedOffsetChangeNothing()
     {
         var editor = NewEditor();

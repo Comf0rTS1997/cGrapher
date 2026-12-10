@@ -77,8 +77,9 @@ public static class WireRouter
     /// <summary>Orthogonal route points: start, gap point, turns, gap point, end.</summary>
     public static IReadOnlyList<GeoPoint> ElbowPoints(WireTerminals terminals)
     {
-        var a = terminals.Start + (ShapePorts.Direction(terminals.StartSide) * ElbowGap);
-        var b = terminals.End + (ShapePorts.Direction(terminals.EndSide) * ElbowGap);
+        var gap = ElbowGapFor(terminals);
+        var a = terminals.Start + (ShapePorts.Direction(terminals.StartSide) * gap);
+        var b = terminals.End + (ShapePorts.Direction(terminals.EndSide) * gap);
         List<GeoPoint> points = [terminals.Start, a];
         points.AddRange(ElbowTurns(a, terminals.StartSide, b, terminals.EndSide));
         points.Add(b);
@@ -187,6 +188,20 @@ public static class WireRouter
 
         var polyline = route.Path.Flatten(HitTestCurveSegments)[0];
         return new WireGeometry(terminals, route.Path, arrows, route.Midpoint, polyline, route.Path.FlatteningDeviation(HitTestCurveSegments));
+    }
+
+    // Ends facing each other closer than two gaps split the space between them, so short wires turn once in the middle instead of hooking back.
+    private static double ElbowGapFor(WireTerminals terminals)
+    {
+        var direction = ShapePorts.Direction(terminals.StartSide);
+        if (ShapePorts.Direction(terminals.EndSide) != -direction)
+        {
+            return ElbowGap;
+        }
+
+        var ahead = terminals.End - terminals.Start;
+        var span = (ahead.X * direction.X) + (ahead.Y * direction.Y);
+        return span > 0 ? Math.Min(ElbowGap, span / 2) : ElbowGap;
     }
 
     private static GeoPoint[] ElbowTurns(GeoPoint a, DiagramPortSide startSide, GeoPoint b, DiagramPortSide endSide)

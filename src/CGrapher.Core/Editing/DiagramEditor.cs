@@ -64,16 +64,16 @@ public sealed partial class DiagramEditor
     /// <summary>True while a move, resize, draw or marquee gesture is in progress; any other command ends it first.</summary>
     public bool IsGestureActive => move is not null || resize is not null || draw is not null || marqueeBase is not null;
 
-    /// <summary>Bounds of all nodes, or null for an empty document.</summary>
-    public GeoRect? ContentBounds => GeoRect.Union(Document.Nodes.Select(node => node.Bounds));
+    /// <summary>Bounds of all nodes and wire routes, or null for an empty document.</summary>
+    public GeoRect? ContentBounds => GeoRect.Union(Document.Nodes.Select(node => node.Bounds).Concat(Spatial.Wires.Select(entry => entry.RouteBounds)));
 
-    /// <summary>Bounds of the selected nodes, falling back to all nodes when none are selected.</summary>
+    /// <summary>Bounds of the selected nodes and wire routes, falling back to the whole content when nothing is selected.</summary>
     public GeoRect? FitSelectionBounds
     {
         get
         {
-            var selected = SelectedNodes;
-            return selected.Count > 0 ? GeoRect.Union(selected.Select(node => node.Bounds)) : ContentBounds;
+            var wires = selection.Select(Spatial.FindWire).OfType<SpatialWireEntry>().Select(entry => entry.RouteBounds);
+            return GeoRect.Union(SelectedNodes.Select(node => node.Bounds).Concat(wires)) ?? ContentBounds;
         }
     }
 

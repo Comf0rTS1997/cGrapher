@@ -92,6 +92,22 @@ public sealed class HitTester
         .Where(node => node.IsSection ? marquee.Contains(node.Bounds) : marquee.Intersects(node.Bounds))
         .ToArray();
 
+    /// <summary>Marquee selection of wires: only those whose whole route, ends included, lies inside.</summary>
+    public IReadOnlyList<DiagramWire> WiresInMarquee(GeoRect marquee)
+    {
+        spatial.WiresIntersecting(marquee, wireCandidates);
+        var caught = new List<DiagramWire>();
+        foreach (var entry in wireCandidates)
+        {
+            if (marquee.Contains(entry.RouteBounds))
+            {
+                caught.Add(entry.Wire);
+            }
+        }
+
+        return caught;
+    }
+
     /// <summary>End handle of a selected wire under the point; the "to" handle is on top.</summary>
     public DiagramWireEndRole? WireEndAt(DiagramWire wire, GeoPoint point, double zoom)
     {

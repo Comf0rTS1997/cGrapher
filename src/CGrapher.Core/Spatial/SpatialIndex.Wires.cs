@@ -319,10 +319,11 @@ public sealed partial class SpatialIndex
         // The polyline cuts the corners of curves, so everything filed from it grows by its deviation to cover the drawn stroke.
         var margin = WireArrowHead.Length(wire.Width) + (wire.Width / 2) + WireHaloMargin + geometry.PolylineDeviation;
         var stroke = PointsBounds(geometry.Polyline);
-        var drawn = Union(stroke, PointsBounds([geometry.Terminals.Start, geometry.Terminals.End])).Inflate(margin);
+        var route = Union(stroke, PointsBounds([geometry.Terminals.Start, geometry.Terminals.End]));
+        var drawn = route.Inflate(margin);
         GeoRect? label = wire.Label.Length == 0 ? null : geometry.LabelBox(MeasureLabel(wire), LabelHeight(wire));
         var bounds = label is { } box ? Union(drawn, box) : drawn;
-        return new SpatialWireEntry(wire, from, to, geometry, stroke, bounds, Footprint(geometry, margin, label));
+        return new SpatialWireEntry(wire, from, to, geometry, stroke, route, bounds, Footprint(geometry, margin, label));
     }
 
     private double MeasureLabel(DiagramWire wire)

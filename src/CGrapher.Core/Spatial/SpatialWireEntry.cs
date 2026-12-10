@@ -7,13 +7,14 @@ namespace CGrapher.Core.Spatial;
 /// <summary>Routed wire with the node records it was routed from; it stays valid while all three records are unchanged.</summary>
 public sealed class SpatialWireEntry
 {
-    internal SpatialWireEntry(DiagramWire wire, DiagramNode? from, DiagramNode? to, WireGeometry geometry, GeoRect strokeBounds, GeoRect bounds, GeoRect[] footprint)
+    internal SpatialWireEntry(DiagramWire wire, DiagramNode? from, DiagramNode? to, WireGeometry geometry, GeoRect strokeBounds, GeoRect routeBounds, GeoRect bounds, GeoRect[] footprint)
     {
         Wire = wire;
         From = from;
         To = to;
         Geometry = geometry;
         StrokeBounds = strokeBounds;
+        RouteBounds = routeBounds;
         Bounds = bounds;
         FootprintPieces = footprint;
         Footprint = Array.AsReadOnly(footprint);
@@ -30,6 +31,9 @@ public sealed class SpatialWireEntry
 
     /// <summary>Box of the flattened stroke path, for cheap rejection before exact hit tests.</summary>
     public GeoRect StrokeBounds { get; }
+
+    /// <summary>Box of the stroke and both end points without halo, arrowheads or label, which is what framing and marquees count.</summary>
+    public GeoRect RouteBounds { get; }
 
     /// <summary>Conservative box of everything the wire draws: stroke, halo, arrowheads and label chip.</summary>
     public GeoRect Bounds { get; }

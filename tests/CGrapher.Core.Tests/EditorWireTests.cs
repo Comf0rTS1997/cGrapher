@@ -96,7 +96,7 @@ public sealed class EditorWireTests
         var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
         var b = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(480, 40));
 
-        var preview = editor.PreviewLink(Attached(a.Id, DiagramPortSide.East), new GeoPoint(395, 45), 1, DiagramRouting.Elbow);
+        var preview = editor.PreviewLink(Attached(a.Id, DiagramPortSide.East), new GeoPoint(395, 45), 1, DiagramRouting.Elbow, false);
 
         Assert.Equal(b.Id, preview.TargetNodeId);
         Assert.Equal(DiagramPortSide.West, preview.TargetSide);
@@ -112,12 +112,45 @@ public sealed class EditorWireTests
         var editor = NewEditor();
         var a = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(80, 40));
 
-        var overSource = editor.PreviewLink(Attached(a.Id), new GeoPoint(80, 40), 1, DiagramRouting.Curved);
-        var empty = editor.PreviewLink(Attached(a.Id), new GeoPoint(900, 900), 1, DiagramRouting.Curved);
+        var overSource = editor.PreviewLink(Attached(a.Id), new GeoPoint(80, 40), 1, DiagramRouting.Curved, false);
+        var empty = editor.PreviewLink(Attached(a.Id), new GeoPoint(900, 900), 1, DiagramRouting.Curved, false);
 
         Assert.Null(overSource.TargetNodeId);
         Assert.Equal(Loose(900, 900), empty.ProposedEnd);
         Assert.Null(empty.TargetSide);
+    }
+
+    [Fact]
+    public void LinkPreviewSnapsLooseEndsToTheGridUnlessBypassedOrSnappingIsOff()
+    {
+        var settings = new EditorSettings();
+        var editor = NewEditor(settings);
+        var start = Loose(0, 0);
+
+        var snapped = editor.PreviewLink(start, new GeoPoint(203, 96), 1, DiagramRouting.Straight, false);
+        var bypassed = editor.PreviewLink(start, new GeoPoint(203, 96), 1, DiagramRouting.Straight, true);
+        settings.SnapToGrid = false;
+        var unsnapped = editor.PreviewLink(start, new GeoPoint(203, 96), 1, DiagramRouting.Straight, false);
+
+        Assert.Equal(Loose(200, 100), snapped.ProposedEnd);
+        AssertPoint(200, 100, snapped.Geometry.Terminals.End);
+        Assert.Equal(Loose(203, 96), bypassed.ProposedEnd);
+        Assert.Equal(Loose(203, 96), unsnapped.ProposedEnd);
+    }
+
+    [Fact]
+    public void LinkPreviewFromALooseStartAttachesToANodeOrStaysLoose()
+    {
+        var editor = NewEditor();
+        var b = editor.AddNode(DiagramNodeKind.Rectangle, new GeoPoint(480, 40));
+
+        var attached = editor.PreviewLink(Loose(100, 300), new GeoPoint(398, 42), 1, DiagramRouting.Elbow, false);
+        var loose = editor.PreviewLink(Loose(100, 300), new GeoPoint(900, 900), 1, DiagramRouting.Elbow, false);
+
+        Assert.Equal(Attached(b.Id, DiagramPortSide.West), attached.ProposedEnd);
+        AssertPoint(100, 300, attached.Geometry.Terminals.Start);
+        AssertPoint(400, 40, attached.Geometry.Terminals.End);
+        Assert.Equal(Loose(900, 900), loose.ProposedEnd);
     }
 
     [Fact]

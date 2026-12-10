@@ -156,12 +156,17 @@ public sealed partial class CanvasInteraction
         return Tool == EditorTool.Wire ? StartWireToolGesture(input, world) : StartSelectToolGesture(input, world);
     }
 
-    // The wire tool connects from anywhere on a node (auto side unless a port is hit) and pans elsewhere.
+    // The wire tool drags an end of the selected wire, connects from anywhere on a node (auto side unless a port is hit) and draws a free wire elsewhere.
     private CanvasGesture StartWireToolGesture(CanvasPointerInput input, GeoPoint world)
     {
+        if (hits.WireEndAt(world) is { } end)
+        {
+            return new CanvasGestureReconnect(gestures, end.Id, end.WireEnd, world);
+        }
+
         if (hits.HoverNodeAt(world) is not { } node)
         {
-            return new CanvasGesturePan(gestures, input);
+            return new CanvasGestureFreeWire(gestures, world, input.HasAlt);
         }
 
         return new CanvasGestureConnect(gestures, new DiagramWireEnd.Attached(node.Id, hits.PortAt(node, world)), world);
@@ -177,10 +182,21 @@ public sealed partial class CanvasInteraction
             CanvasHitKind.WireEnd => new CanvasGestureReconnect(gestures, hit.Id, hit.WireEnd, world),
             CanvasHitKind.SectionTitle or CanvasHitKind.Node => new CanvasGestureMove(gestures, hit.Id, world, toggle),
             CanvasHitKind.Port => new CanvasGestureConnect(gestures, new DiagramWireEnd.Attached(hit.Id, hit.Port), world),
-            CanvasHitKind.Wire => new CanvasGestureWirePress(gestures, hit.Id, toggle),
+            CanvasHitKind.Wire => StartWireBodyGesture(hit.Id, world, toggle),
             CanvasHitKind.SectionBody => StartSectionBodyGesture(hit.Id, world, toggle),
             _ => new CanvasGestureMarquee(gestures, world, toggle),
         };
+    }
+
+    // A free wire drags like a shape; a connected wire only selects, since its route follows its nodes.
+    private CanvasGesture StartWireBodyGesture(string wireId, GeoPoint world, bool toggle)
+    {
+        if (editor.Document.GetWire(wireId).IsFree)
+        {
+            return new CanvasGestureMove(gestures, wireId, world, toggle);
+        }
+
+        return new CanvasGestureWirePress(gestures, wireId, toggle);
     }
 
     // A selected section drags with its contents like a shape; otherwise its body clicks to select or drags a marquee.
@@ -202,7 +218,7 @@ public sealed partial class CanvasInteraction
     private bool TryDoubleClick(GeoPoint world, GeoPoint screen)
     {
         // Selection handles keep their drag behaviour, so a quick second press on one resizes or reconnects as usual.
-        if (Tool == EditorTool.Select && hits.IsOnSelectionHandle(world, screen))
+        if ((Tool == EditorTool.Select && hits.IsOnSelectionHandle(world, screen)) || (Tool == EditorTool.Wire && hits.WireEndAt(world) is not null))
         {
             return false;
         }

@@ -50,10 +50,10 @@ public sealed partial class ShellViewModel : ObservableObject
         ExitCommand = new AsyncRelayCommand(ExitAsync);
         UndoCommand = EditCommand(editor.Undo, () => editor.CanUndo);
         RedoCommand = EditCommand(editor.Redo, () => editor.CanRedo);
-        CutCommand = EditCommand(editor.Cut, HasSelectedNodes);
-        CopyCommand = EditCommand(editor.Copy, HasSelectedNodes);
+        CutCommand = EditCommand(editor.Cut, () => editor.CanCopy);
+        CopyCommand = EditCommand(editor.Copy, () => editor.CanCopy);
         PasteCommand = EditCommand(editor.Paste, () => editor.CanPaste);
-        DuplicateCommand = EditCommand(editor.Duplicate, HasSelectedNodes);
+        DuplicateCommand = EditCommand(editor.Duplicate, () => editor.CanCopy);
         DeleteCommand = EditCommand(editor.DeleteSelection, () => editor.SelectedIds.Count > 0);
         editCommands = [UndoCommand, RedoCommand, CutCommand, CopyCommand, PasteCommand, DuplicateCommand, DeleteCommand];
         editor.Changed += OnEditorChanged;
@@ -115,11 +115,6 @@ public sealed partial class ShellViewModel : ObservableObject
             execute();
         },
         canExecute);
-
-    private bool HasSelectedNodes()
-    {
-        return editor.SelectedIds.Any(id => editor.Document.FindNode(id) is not null);
-    }
 
     // Closing abandons an export still being written and waits until its temporary file is gone; the export dialog then also lets the save prompt replace it.
     private async Task ExitAsync()

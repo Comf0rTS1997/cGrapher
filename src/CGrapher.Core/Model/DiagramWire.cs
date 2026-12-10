@@ -64,6 +64,9 @@ public sealed record DiagramWire
         TextStyle = textStyle,
     };
 
+    /// <summary>True when neither end is attached, so the wire stands on its own like a shape.</summary>
+    public bool IsFree => From is DiagramWireEnd.Loose && To is DiagramWireEnd.Loose;
+
     /// <summary>True when either end is attached to the node.</summary>
     public bool IsAttachedTo(string nodeId) => From.AttachedNodeId == nodeId || To.AttachedNodeId == nodeId;
 }

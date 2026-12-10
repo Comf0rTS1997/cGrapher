@@ -93,6 +93,17 @@ internal sealed class CanvasHitResolver(DiagramEditor editor, CameraState camera
         return null;
     }
 
+    /// <summary>End handle of the lone selected wire under the point.</summary>
+    public CanvasHit? WireEndAt(GeoPoint world)
+    {
+        if (SingleSelectedId() is not { } id || editor.Document.FindWire(id) is not { } wire)
+        {
+            return null;
+        }
+
+        return editor.HitTester.WireEndAt(wire, world, camera.Zoom) is { } role ? CanvasHit.OfWireEnd(id, role) : null;
+    }
+
     private static CanvasHit? Hit(CanvasHitKind kind, string? id) => id is null ? null : CanvasHit.Of(kind, id);
 
     // The bounding box rejects far wires before the exact distance walks the whole polyline.
@@ -132,16 +143,6 @@ internal sealed class CanvasHitResolver(DiagramEditor editor, CameraState camera
         }
 
         return HitTester.SideHandleAt(selectedNode, world, camera.Zoom) is { } sides ? CanvasHit.OfSides(selectedNode.Id, sides) : null;
-    }
-
-    private CanvasHit? WireEndAt(GeoPoint world)
-    {
-        if (SingleSelectedId() is not { } id || editor.Document.FindWire(id) is not { } wire)
-        {
-            return null;
-        }
-
-        return editor.HitTester.WireEndAt(wire, world, camera.Zoom) is { } role ? CanvasHit.OfWireEnd(id, role) : null;
     }
 
     private CanvasHit? PortHitAt(DiagramNode? hoverNode, GeoPoint world)

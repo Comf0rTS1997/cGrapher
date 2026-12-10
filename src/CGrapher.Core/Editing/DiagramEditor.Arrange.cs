@@ -41,7 +41,7 @@ public sealed partial class DiagramEditor
         CommitAndNotify(DiagramEditorChanges.Content);
     }
 
-    /// <summary>Moves the selection roots live as a pending edit; the burst is recorded by <see cref="CompleteNudge"/> or before the next commit.</summary>
+    /// <summary>Moves the selection roots and the loose ends of the selected wires live as a pending edit; the burst is recorded by <see cref="CompleteNudge"/> or before the next commit.</summary>
     public void Nudge(double dx, double dy)
     {
         if (!double.IsFinite(dx) || !double.IsFinite(dy))
@@ -50,7 +50,7 @@ public sealed partial class DiagramEditor
         }
 
         var roots = SelectionRoots;
-        if (roots.Count == 0)
+        if (roots.Count == 0 && !SelectedWires.Any(HasLooseEnd))
         {
             return;
         }
@@ -58,6 +58,13 @@ public sealed partial class DiagramEditor
         // No targets, so a burst stays one step even when the selection changes during it.
         var pending = ContinuePendingEdit(PendingEditKind.Nudge, []);
         TranslateNodes(Sections.WithDescendants(roots), dx, dy);
+
+        // Read after the pending edit settled, so a wire restored from an interrupted move is not overwritten.
+        foreach (var wire in SelectedWires.Where(HasLooseEnd))
+        {
+            Document.ReplaceWire(ShiftLooseEnds(wire, new GeoPoint(dx, dy)));
+        }
+
         pending.ReparentIds.UnionWith(roots.Select(root => root.Id));
         Notify(DiagramEditorChanges.Content | DiagramEditorChanges.Commands);
     }

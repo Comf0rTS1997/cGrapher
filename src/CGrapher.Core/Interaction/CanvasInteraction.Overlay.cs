@@ -33,15 +33,15 @@ public sealed partial class CanvasInteraction
     private T[] SelectedOf<T>(Func<string, T?> find)
         where T : class => editor.SelectedIds.Select(find).OfType<T>().ToArray();
 
-    // Handles exist only for a lone selected node or wire under the select tool, and only while idle (or resizing).
+    // Handles exist only for a lone selected node under the select tool or a lone selected wire under the select and wire tools, and only while idle (or resizing).
     private void AddSelectionHandles(CanvasOverlayBuilder overlay, IReadOnlyList<DiagramNode> nodes, IReadOnlyList<DiagramWire> wires)
     {
-        if (Tool != EditorTool.Select)
+        if (Tool is not (EditorTool.Select or EditorTool.Wire))
         {
             return;
         }
 
-        if (nodes.Count == 1 && wires.Count == 0 && (gesture?.ShowsCornerHandles ?? true))
+        if (Tool == EditorTool.Select && nodes.Count == 1 && wires.Count == 0 && (gesture?.ShowsCornerHandles ?? true))
         {
             overlay.AddCornerHandles(nodes[0]);
         }

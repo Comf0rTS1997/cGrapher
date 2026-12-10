@@ -13,7 +13,10 @@ public sealed partial class DiagramEditor
 
     public bool CanPaste => clipboard is not null;
 
-    /// <summary>Copies the selection roots with their contents and the wires fully inside the copy.</summary>
+    /// <summary>True when Copy would capture something: any selected node, or a selected wire with no attached end.</summary>
+    public bool CanCopy => selection.Any(id => Document.FindNode(id) is not null || Document.FindWire(id) is { IsFree: true });
+
+    /// <summary>Copies the selection roots with their contents, the wires fully inside the copy and the selected free wires.</summary>
     public void Copy()
     {
         InterruptGesture();
@@ -34,7 +37,7 @@ public sealed partial class DiagramEditor
         DeleteSelection();
     }
 
-    /// <summary>Pastes with a growing offset, fresh ids and remapped parents and wire ends; selects the pasted roots.</summary>
+    /// <summary>Pastes with a growing offset, fresh ids and remapped parents and wire ends; selects the pasted roots and the wires that were selected.</summary>
     public void Paste()
     {
         SettleLiveEdits();
@@ -52,7 +55,7 @@ public sealed partial class DiagramEditor
     public void PasteAt(GeoPoint center)
     {
         SettleLiveEdits();
-        if (clipboard is null || GeoRect.Union(clipboard.Nodes.Select(node => node.Bounds)) is not { } bounds)
+        if (clipboard is null || BoundsOf(clipboard) is not { } bounds)
         {
             return;
         }
@@ -73,23 +76,32 @@ public sealed partial class DiagramEditor
 
     private ClipboardContent? CaptureSelection()
     {
-        var roots = Sections.SelectionRoots(selection);
-        if (roots.Count == 0)
+        var nodes = Sections.WithDescendants(Sections.SelectionRoots(selection));
+        var ids = nodes.Select(node => node.Id).ToHashSet(StringComparer.Ordinal);
+        var wires = Document.Wires.Where(wire => IsCopied(wire, ids)).ToArray();
+        if (nodes.Count == 0 && wires.Length == 0)
         {
             return null;
         }
 
-        var nodes = Sections.WithDescendants(roots);
-        var ids = nodes.Select(node => node.Id).ToHashSet(StringComparer.Ordinal);
-        var wires = Document.Wires
-            .Where(wire => IsInside(wire.From, ids) && IsInside(wire.To, ids) && (wire.From.AttachedNodeId ?? wire.To.AttachedNodeId) is not null)
-            .ToArray();
+        var selectedWireIds = wires.Select(wire => wire.Id).Where(selection.Contains).ToHashSet(StringComparer.Ordinal);
         var images = nodes
             .Select(node => node.ImageId)
             .OfType<string>()
             .Distinct(StringComparer.Ordinal)
             .ToDictionary(id => id, id => Document.Images[id], StringComparer.Ordinal);
-        return new ClipboardContent(nodes, wires, images);
+        return new ClipboardContent(nodes, wires, selectedWireIds, images);
+    }
+
+    // An unselected wire comes along only when it hangs on the copied nodes; a selected one also when it is free.
+    private bool IsCopied(DiagramWire wire, IReadOnlySet<string> nodeIds)
+    {
+        if (!IsInside(wire.From, nodeIds) || !IsInside(wire.To, nodeIds))
+        {
+            return false;
+        }
+
+        return selection.Contains(wire.Id) || !wire.IsFree;
     }
 
     private void PasteContent(ClipboardContent content, GeoPoint offset)
@@ -118,20 +130,31 @@ public sealed partial class DiagramEditor
         }
 
         roots.ForEach(Sections.AutoParent);
+        var selectedWires = new List<string>();
         foreach (var wire in content.Wires)
         {
+            var id = Document.NextWireId();
             Document.AddWire(wire with
             {
-                Id = Document.NextWireId(),
+                Id = id,
                 From = RemapEnd(wire.From, nodeIds, offset),
                 To = RemapEnd(wire.To, nodeIds, offset),
             });
+            if (content.SelectedWireIds.Contains(wire.Id))
+            {
+                selectedWires.Add(id);
+            }
         }
 
         selection.Clear();
         selection.UnionWith(roots);
+        selection.UnionWith(selectedWires);
         CommitAndNotify(DiagramEditorChanges.Content | DiagramEditorChanges.Selection);
     }
+
+    // Free wires stand alone like shapes and count; wires hanging on the copied nodes follow those nodes.
+    private static GeoRect? BoundsOf(ClipboardContent content) => GeoRect.Union(
+        content.Nodes.Select(node => node.Bounds).Concat(content.Wires.Where(wire => wire.IsFree).SelectMany(LooseEndBoxes)));
 
     // The clipboard may outlive the document it came from, so foreign images are re-added under new ids.
     private Dictionary<string, string> ImportImages(IReadOnlyDictionary<string, DiagramImage> images)
@@ -166,5 +189,6 @@ public sealed partial class DiagramEditor
     private sealed record ClipboardContent(
         IReadOnlyList<DiagramNode> Nodes,
         IReadOnlyList<DiagramWire> Wires,
+        IReadOnlySet<string> SelectedWireIds,
         IReadOnlyDictionary<string, DiagramImage> Images);
 }

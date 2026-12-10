@@ -91,6 +91,27 @@ public sealed class CanvasCameraTests
     }
 
     [Fact]
+    public void FitFramesADocumentOfFreeWiresAndAFreeWireSelection()
+    {
+        var rig = new CanvasTestRig();
+        var wire = rig.Editor.AddWire(Loose(-500, 0), Loose(500, 300)).Id;
+        rig.Editor.AddWire(Loose(2000, 0), Loose(2100, 50));
+
+        rig.View.RequestFit();
+        rig.TickUntilIdle();
+        var fitZoom = rig.Camera.Zoom;
+        var fitCenter = rig.Camera.CenterWorld;
+        rig.Editor.Select(wire);
+        rig.View.RequestFitSelection();
+        rig.TickUntilIdle();
+
+        Assert.Equal(CameraMath.FitZoom(new GeoRect(-500, 0, 2600, 300), CanvasTestRig.ViewportWidth, CanvasTestRig.ViewportHeight), fitZoom, Precision);
+        AssertPoint(800, 150, fitCenter);
+        Assert.Equal(CameraMath.FitZoom(new GeoRect(-500, 0, 1000, 300), CanvasTestRig.ViewportWidth, CanvasTestRig.ViewportHeight), rig.Camera.Zoom, Precision);
+        AssertPoint(0, 150, rig.Camera.CenterWorld);
+    }
+
+    [Fact]
     public void FitRequestsFrameTheContentOrTheSelection()
     {
         var rig = new CanvasTestRig();

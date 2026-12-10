@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using CGrapher.Core.Geometry;
 using CGrapher.Core.HitTesting;
+using CGrapher.Core.Model;
 using CGrapher.Core.Snapping;
 
 namespace CGrapher.Core.Editing;
@@ -19,17 +20,19 @@ public sealed partial class DiagramEditor
     /// <summary>Nodes a running move has dragged past the slop, roots and their contents; empty otherwise.</summary>
     public IReadOnlySet<string> MovingIds => move is { HasMoved: true } session ? session.MovingIds : FrozenSet<string>.Empty;
 
-    /// <summary>Pointer press on a node: updates the selection and starts dragging the selection roots with their contents.</summary>
-    public void BeginMove(string nodeId, GeoPoint pointer, bool toggleModifier)
+    /// <summary>Pointer press on a node or wire: updates the selection and starts dragging the selection roots with their contents and the loose ends of the selected wires.</summary>
+    public void BeginMove(string objectId, GeoPoint pointer, bool toggleModifier)
     {
         EnsureNoGesture();
-        _ = Document.GetNode(nodeId);
+        RequireObject(objectId);
         CompletePendingEdit();
-        var clickAction = PressSelection(nodeId, toggleModifier);
+        var clickAction = PressSelection(objectId, toggleModifier);
         var roots = Sections.SelectionRoots(selection);
         var origins = Sections.WithDescendants(roots).ToDictionary(node => node.Id, node => node.Bounds.TopLeft, StringComparer.Ordinal);
-        var rootBounds = GeoRect.Union(roots.Select(node => node.Bounds)) ?? Document.GetNode(nodeId).Bounds;
-        move = new MoveSession(pointer, roots.Select(node => node.Id).ToArray(), origins, rootBounds, nodeId, clickAction);
+        var wireOrigins = SelectedWires.Where(HasLooseEnd).ToDictionary(wire => wire.Id, StringComparer.Ordinal);
+        var rootBounds = GeoRect.Union(roots.Select(node => node.Bounds).Concat(wireOrigins.Values.SelectMany(LooseEndBoxes)))
+            ?? new GeoRect(pointer.X, pointer.Y, 0, 0);
+        move = new MoveSession(pointer, roots.Select(node => node.Id).ToArray(), origins, wireOrigins, rootBounds, objectId, clickAction);
         Notify(DiagramEditorChanges.Selection);
     }
 
@@ -86,7 +89,7 @@ public sealed partial class DiagramEditor
             return;
         }
 
-        if (session.ClickAction == MoveClickAction.SelectOnly && Document.FindNode(session.ClickedId) is not null)
+        if (session.ClickAction == MoveClickAction.SelectOnly && Document.ContainsObject(session.ClickedId))
         {
             selection.Clear();
             selection.Add(session.ClickedId);
@@ -108,17 +111,17 @@ public sealed partial class DiagramEditor
         Notify(DiagramEditorChanges.Content);
     }
 
-    private MoveClickAction PressSelection(string nodeId, bool toggleModifier)
+    private MoveClickAction PressSelection(string objectId, bool toggleModifier)
     {
         if (toggleModifier)
         {
-            return selection.Add(nodeId) ? MoveClickAction.None : MoveClickAction.Deselect;
+            return selection.Add(objectId) ? MoveClickAction.None : MoveClickAction.Deselect;
         }
 
-        if (!selection.Contains(nodeId))
+        if (!selection.Contains(objectId))
         {
             selection.Clear();
-            selection.Add(nodeId);
+            selection.Add(objectId);
             return MoveClickAction.None;
         }
 
@@ -139,6 +142,14 @@ public sealed partial class DiagramEditor
             if (Document.FindNode(id) is { } node)
             {
                 Document.ReplaceNode(node.WithPosition(origin.X + dx, origin.Y + dy));
+            }
+        }
+
+        foreach (var (id, origin) in session.WireOrigins)
+        {
+            if (Document.FindWire(id) is not null)
+            {
+                Document.ReplaceWire(ShiftLooseEnds(origin, offset));
             }
         }
 
@@ -165,6 +176,7 @@ public sealed partial class DiagramEditor
         GeoPoint start,
         IReadOnlyList<string> rootIds,
         Dictionary<string, GeoPoint> origins,
+        Dictionary<string, DiagramWire> wireOrigins,
         GeoRect rootBounds,
         string clickedId,
         MoveClickAction clickAction)
@@ -178,7 +190,10 @@ public sealed partial class DiagramEditor
 
         public IReadOnlySet<string> MovingIds { get; } = origins.Keys.ToHashSet(StringComparer.Ordinal);
 
-        /// <summary>Union of the roots' original bounds; snapping aligns this box.</summary>
+        /// <summary>Original record of every selected wire with a loose end; only those ends move.</summary>
+        public IReadOnlyDictionary<string, DiagramWire> WireOrigins { get; } = wireOrigins;
+
+        /// <summary>Union of the roots' original bounds and the moving loose ends; snapping aligns this box.</summary>
         public GeoRect RootBounds { get; } = rootBounds;
 
         public string ClickedId { get; } = clickedId;
