@@ -64,17 +64,13 @@
             </Grid>
         </Canvas>
 
-        <canvas:CanvasToolbox
-            x:Name="Toolbox"
-            Margin="{StaticResource CgCanvasOverlayMargin}"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Center" />
-        <canvas:CanvasMinimap
-            x:Name="Minimap"
-            Margin="{StaticResource CgCanvasOverlayMargin}"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Bottom"
-            DragRequested="OnMinimapDragRequested"
-            JumpRequested="OnMinimapJumpRequested" />
+        <!--  The toolbox keeps clear of the minimap: it slides left of centre, or the minimap stacks above it when the canvas is narrow.  -->
+        <canvas:CanvasToolboxDock Margin="{StaticResource CgCanvasOverlayMargin}" Spacing="{StaticResource CgCanvasOverlayGap}">
+            <canvas:CanvasToolbox x:Name="Toolbox" />
+            <canvas:CanvasMinimap
+                x:Name="Minimap"
+                DragRequested="OnMinimapDragRequested"
+                JumpRequested="OnMinimapJumpRequested" />
+        </canvas:CanvasToolboxDock>
     </Grid>
 </UserControl>

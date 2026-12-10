@@ -35,6 +35,7 @@ public sealed partial class MainWindow : Window
     private readonly CanvasView canvas;
     private readonly PendingEditCoordinator pendingEdits;
     private readonly AppNotificationService notifications;
+    private readonly AppInputTrace trace;
     private Storyboard? paneStoryboard;
     private bool closeConfirmed;
     private bool focusedOnce;
@@ -50,13 +51,15 @@ public sealed partial class MainWindow : Window
         PropertiesPane propertiesPane,
         AppNotificationBar notificationBar,
         AppNotificationService notifications,
-        PendingEditCoordinator pendingEdits)
+        PendingEditCoordinator pendingEdits,
+        AppInputTrace trace)
     {
         ViewModel = viewModel;
         this.commandBar = commandBar;
         this.canvas = canvas;
         this.pendingEdits = pendingEdits;
         this.notifications = notifications;
+        this.trace = trace;
         InitializeComponent();
 
         // Window bindings otherwise wait for Activated, which a window shown without activation never raises.
@@ -80,6 +83,7 @@ public sealed partial class MainWindow : Window
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.CloseRequested += OnCloseRequested;
         RootGrid.GettingFocus += OnRootGettingFocus;
+        RootGrid.LosingFocus += OnRootLosingFocus;
         canvas.DropFailed += OnCanvasDropFailed;
         Activated += OnActivated;
         Closed += OnClosed;
@@ -178,6 +182,7 @@ public sealed partial class MainWindow : Window
         ViewModel.CloseRequested -= OnCloseRequested;
         Activated -= OnActivated;
         RootGrid.GettingFocus -= OnRootGettingFocus;
+        RootGrid.LosingFocus -= OnRootLosingFocus;
         canvas.DropFailed -= OnCanvasDropFailed;
     }
 
@@ -218,6 +223,22 @@ public sealed partial class MainWindow : Window
             args.TryCancel();
         }
     }
+
+    // A click ending on a non-focusable element, like the canvas host holding the capture, would park focus on the root scroll viewer.
+    private void OnRootLosingFocus(UIElement sender, LosingFocusEventArgs args)
+    {
+        if (args.FocusState != FocusState.Pointer || args.NewFocusedElement is not DependencyObject target || !IsAboveContent(target))
+        {
+            return;
+        }
+
+        var kept = args.TryCancel();
+        trace.Write(
+            CanvasInputTraceText.FocusArea,
+            $"pointer focus kept {CanvasInputTraceText.Describe(args.OldFocusedElement)} instead of {CanvasInputTraceText.Describe(target)} cancelled={kept}");
+    }
+
+    private bool IsAboveContent(DependencyObject element) => !ReferenceEquals(element, RootGrid) && IsWithin(RootGrid, element);
 
     private static bool IsWithin(DependencyObject element, DependencyObject ancestor)
     {

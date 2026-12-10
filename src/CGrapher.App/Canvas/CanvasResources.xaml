@@ -14,14 +14,14 @@
     <x:Double x:Key="CanvasSeparatorThickness">1</x:Double>
 
     <!--  Toolbox  -->
-    <x:Double x:Key="CanvasToolPillWidth">3</x:Double>
-    <x:Double x:Key="CanvasToolPillHeight">16</x:Double>
+    <x:Double x:Key="CanvasToolPillWidth">16</x:Double>
+    <x:Double x:Key="CanvasToolPillHeight">3</x:Double>
     <x:Double x:Key="CanvasToolPillRadius">1.5</x:Double>
     <ItemsPanelTemplate x:Key="CanvasToolboxItemsPanel">
-        <StackPanel Spacing="{StaticResource CgToolboxSpacing}" />
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource CgToolboxSpacing}" />
     </ItemsPanelTemplate>
     <Style x:Key="CanvasToolboxSeparatorStyle" TargetType="Rectangle">
-        <Setter Property="Height" Value="{StaticResource CanvasSeparatorThickness}" />
+        <Setter Property="Width" Value="{StaticResource CanvasSeparatorThickness}" />
         <Setter Property="Margin" Value="{StaticResource CgToolboxSeparatorMargin}" />
         <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
     </Style>
@@ -98,8 +98,8 @@
                             x:Name="Pill"
                             Width="{StaticResource CanvasToolPillWidth}"
                             Height="{StaticResource CanvasToolPillHeight}"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
                             Fill="{ThemeResource AccentFillColorDefaultBrush}"
                             Opacity="0"
                             RadiusX="{StaticResource CanvasToolPillRadius}"

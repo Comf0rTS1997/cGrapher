@@ -22,6 +22,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\CGrapher.App\Canvas\CanvasPointerTime.cs" Link="Linked\CanvasPointerTime.cs" />
     <Compile Include="..\..\src\CGrapher.App\Canvas\CanvasTextFont.cs" Link="Linked\CanvasTextFont.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Canvas\CanvasToolboxDockLayout.cs" Link="Linked\CanvasToolboxDockLayout.cs" />
     <Compile Include="..\..\src\CGrapher.App\Common\AppFontCatalog.cs" Link="Linked\AppFontCatalog.cs" />
     <Compile Include="..\..\src\CGrapher.App\Common\AppInputMode.cs" Link="Linked\AppInputMode.cs" />
     <Compile Include="..\..\src\CGrapher.App\Common\AppInputTrace.cs" Link="Linked\AppInputTrace.cs" />

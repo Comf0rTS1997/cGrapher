@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace CGrapher.App.Canvas;
 
-/// <summary>Floating tool palette on the left edge of the canvas.</summary>
+/// <summary>Floating tool bar along the bottom edge of the canvas.</summary>
 public sealed partial class CanvasToolbox : UserControl
 {
     public CanvasToolbox()

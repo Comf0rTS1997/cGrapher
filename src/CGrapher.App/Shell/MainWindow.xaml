@@ -69,8 +69,8 @@
                 BorderThickness="{StaticResource CgCardBorderThickness}"
                 CornerRadius="{StaticResource OverlayCornerRadius}" />
 
-            <!--  The shared notification bar floats over the canvas, inside its border; it takes no input where it shows nothing.  -->
-            <Border x:Name="NotificationHost" Padding="{StaticResource CgCardBorderThickness}" />
+            <!--  The shared notification bar floats over the canvas, inside its border and above the toolbox; it takes no input where it shows nothing.  -->
+            <Border x:Name="NotificationHost" Padding="{StaticResource CgNotificationHostPadding}" />
 
             <!--  The slot carries the gap and clips the pane, so both collapse together when the pane hides.  -->
             <Grid

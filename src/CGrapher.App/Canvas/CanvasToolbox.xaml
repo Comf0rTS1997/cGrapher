@@ -22,7 +22,7 @@
                     GroupName="CanvasTools"
                     IsChecked="{x:Bind IsActive, Mode=TwoWay}"
                     Style="{StaticResource CanvasToolButtonStyle}"
-                    ToolTipService.Placement="Right">
+                    ToolTipService.Placement="Top">
                     <common:StrokeIcon Data="{x:Bind Icon}" Style="{StaticResource CanvasToolIconStyle}" />
                 </RadioButton>
             </DataTemplate>
@@ -34,7 +34,7 @@
         x:Uid="CanvasToolboxSurface"
         Padding="{StaticResource CgToolboxPadding}"
         Style="{StaticResource CanvasSurfaceStyle}">
-        <StackPanel Spacing="{StaticResource CgToolboxSpacing}">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource CgToolboxSpacing}">
             <ItemsControl
                 IsTabStop="False"
                 ItemTemplate="{StaticResource CanvasToolTemplate}"

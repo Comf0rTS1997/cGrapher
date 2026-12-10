@@ -10,7 +10,7 @@
         <x:Double x:Key="AppNotificationBarGap">12</x:Double>
     </UserControl.Resources>
 
-    <!--  Both side columns reserve the minimap's width, which also clears the narrower toolbox, so the centred bar overlaps neither.  -->
+    <!--  Both side columns reserve the minimap's width so the centred bar clears the minimap, while the toolbox sits below it.  -->
     <Grid
         Margin="{StaticResource CgCanvasOverlayMargin}"
         VerticalAlignment="Bottom"
@@ -20,6 +20,7 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" MinWidth="{StaticResource CgMinimapWidth}" />
         </Grid.ColumnDefinitions>
+        <!--  A closed InfoBar still casts its lifted shadow, so the bar collapses whenever it is closed.  -->
         <InfoBar
             x:Name="Bar"
             Grid.Column="1"
@@ -27,6 +28,7 @@
             HorizontalAlignment="Center"
             Closed="OnBarClosed"
             CornerRadius="{StaticResource OverlayCornerRadius}"
-            IsClosable="True" />
+            IsClosable="True"
+            Visibility="{x:Bind Bar.IsOpen, Mode=OneWay}" />
     </Grid>
 </UserControl>

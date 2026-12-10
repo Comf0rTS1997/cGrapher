@@ -108,7 +108,10 @@ public sealed partial class CanvasView : UserControl
             return;
         }
 
-        Surface.Focus(state);
+        if (!Surface.Focus(state))
+        {
+            trace.Write(CanvasInputTraceText.FocusArea, $"canvas focus refused state={state}");
+        }
     }
 
     private CanvasLabelEditorParts CreateEditorParts() => new(

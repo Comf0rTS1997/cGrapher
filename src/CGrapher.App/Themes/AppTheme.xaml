@@ -43,10 +43,13 @@
 
     <!--  Canvas overlays (toolbox, info bar, minimap)  -->
     <Thickness x:Key="CgCanvasOverlayMargin">12</Thickness>
+    <x:Double x:Key="CgCanvasOverlayGap">12</x:Double>
     <x:Double x:Key="CgToolboxButtonSize">36</x:Double>
     <Thickness x:Key="CgToolboxPadding">4</Thickness>
     <x:Double x:Key="CgToolboxSpacing">2</x:Double>
-    <Thickness x:Key="CgToolboxSeparatorMargin">6,4,6,4</Thickness>
+    <Thickness x:Key="CgToolboxSeparatorMargin">4,6,4,6</Thickness>
+    <!--  Canvas border, overlay margin and toolbox height (button, padding, border), so the notification bar floats above the toolbox.  -->
+    <Thickness x:Key="CgNotificationHostPadding">1,1,1,59</Thickness>
     <x:Double x:Key="CgMinimapWidth">208</x:Double>
     <x:Double x:Key="CgMinimapHeight">136</x:Double>
 
