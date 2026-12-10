@@ -68,6 +68,11 @@ public sealed partial class CanvasInteraction
             return true;
         }
 
+        if (IsReadOnly)
+        {
+            return HandleReadOnlyKey(key, modifiers);
+        }
+
         if (IsWindowShortcut(key, modifiers))
         {
             return false;
@@ -149,6 +154,22 @@ public sealed partial class CanvasInteraction
             case CanvasKey.B or CanvasKey.I or CanvasKey.U:
                 editor.ToggleTextFormat(FormatFor(key));
                 return true;
+            case CanvasKey.CloseBracket:
+                editor.BringToFront();
+                return true;
+            case CanvasKey.OpenBracket:
+                editor.SendToBack();
+                return true;
+            default:
+                return TryZoomKey(key);
+        }
+    }
+
+    // Ctrl with plus, minus or zero zooms in, out or back to 100 %.
+    private bool TryZoomKey(CanvasKey key)
+    {
+        switch (key)
+        {
             case CanvasKey.Plus or CanvasKey.Add:
                 viewState.RequestZoomIn();
                 return true;
@@ -157,12 +178,6 @@ public sealed partial class CanvasInteraction
                 return true;
             case CanvasKey.Number0 or CanvasKey.NumberPad0:
                 viewState.RequestReset();
-                return true;
-            case CanvasKey.CloseBracket:
-                editor.BringToFront();
-                return true;
-            case CanvasKey.OpenBracket:
-                editor.SendToBack();
                 return true;
             default:
                 return false;

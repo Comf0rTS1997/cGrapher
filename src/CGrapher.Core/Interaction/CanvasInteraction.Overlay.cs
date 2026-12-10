@@ -10,6 +10,13 @@ public sealed partial class CanvasInteraction
     public CanvasOverlay GetOverlay()
     {
         var overlay = new CanvasOverlayBuilder(camera.Zoom);
+
+        // Read-only keeps the selection but shows nothing of it, nor any hover or handle feedback.
+        if (IsReadOnly)
+        {
+            return overlay.Build();
+        }
+
         var nodes = SelectedOf(editor.Document.FindNode);
         overlay.AddSelection(nodes, camera.VisibleWorldBounds);
         AddSelectionHandles(overlay, nodes, SelectedOf(editor.Document.FindWire));

@@ -2,8 +2,10 @@ using System.ComponentModel;
 using CGrapher.App.Canvas;
 using CGrapher.App.Common;
 using CGrapher.App.Properties;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -12,7 +14,7 @@ using Windows.Foundation;
 
 namespace CGrapher.App.Shell;
 
-/// <summary>Main window shell: title bar, command bar, status bar and the canvas and properties pane hosts.</summary>
+/// <summary>Main window shell: title bar, command bar, status bar, the canvas and properties pane hosts, and the demo mode layout.</summary>
 public sealed partial class MainWindow : Window
 {
     /// <summary>Smallest window width in effective pixels.</summary>
@@ -35,7 +37,13 @@ public sealed partial class MainWindow : Window
     private readonly CanvasView canvas;
     private readonly PendingEditCoordinator pendingEdits;
     private readonly AppNotificationService notifications;
+    private readonly AppInputMode inputMode;
     private readonly AppInputTrace trace;
+    private readonly int contentRow;
+    private readonly Thickness contentPadding;
+    private readonly Thickness canvasBorderThickness;
+    private readonly CornerRadius canvasCornerRadius;
+    private readonly DispatcherQueueTimer demoExitTimer;
     private Storyboard? paneStoryboard;
     private bool closeConfirmed;
     private bool focusedOnce;
@@ -52,6 +60,7 @@ public sealed partial class MainWindow : Window
         AppNotificationBar notificationBar,
         AppNotificationService notifications,
         PendingEditCoordinator pendingEdits,
+        AppInputMode inputMode,
         AppInputTrace trace)
     {
         ViewModel = viewModel;
@@ -59,8 +68,16 @@ public sealed partial class MainWindow : Window
         this.canvas = canvas;
         this.pendingEdits = pendingEdits;
         this.notifications = notifications;
+        this.inputMode = inputMode;
         this.trace = trace;
         InitializeComponent();
+
+        // Demo mode changes these and puts back the values the XAML gave them.
+        contentRow = Grid.GetRow(ContentGrid);
+        contentPadding = ContentGrid.Padding;
+        canvasBorderThickness = CanvasHost.BorderThickness;
+        canvasCornerRadius = CanvasHost.CornerRadius;
+        demoExitTimer = CreateDemoExitTimer();
 
         // Window bindings otherwise wait for Activated, which a window shown without activation never raises.
         Bindings.Initialize();
@@ -73,6 +90,8 @@ public sealed partial class MainWindow : Window
         PaneHost.Child = propertiesPane;
         NotificationHost.Child = notificationBar;
         notificationBar.CastShadowOn(CanvasHost);
+        CanvasSurfaceChrome.CastShadow(DemoExitSurface, CanvasHost);
+        DemoExitSurface.OpacityTransition = new ScalarTransition { Duration = demoExitFadeDuration };
         context.Attach(this);
         themeService.Start();
         shortcuts.Attach(RootGrid);
@@ -84,6 +103,7 @@ public sealed partial class MainWindow : Window
         viewModel.CloseRequested += OnCloseRequested;
         RootGrid.GettingFocus += OnRootGettingFocus;
         RootGrid.LosingFocus += OnRootLosingFocus;
+        RootGrid.PointerMoved += OnRootPointerMoved;
         canvas.DropFailed += OnCanvasDropFailed;
         Activated += OnActivated;
         Closed += OnClosed;
@@ -150,6 +170,9 @@ public sealed partial class MainWindow : Window
             case nameof(ShellViewModel.IsPaneVisible):
                 ApplyPaneVisibility();
                 break;
+            case nameof(ShellViewModel.IsDemoActive):
+                ApplyDemoMode();
+                break;
         }
     }
 
@@ -183,7 +206,9 @@ public sealed partial class MainWindow : Window
         Activated -= OnActivated;
         RootGrid.GettingFocus -= OnRootGettingFocus;
         RootGrid.LosingFocus -= OnRootLosingFocus;
+        RootGrid.PointerMoved -= OnRootPointerMoved;
         canvas.DropFailed -= OnCanvasDropFailed;
+        demoExitTimer.Stop();
     }
 
     private void OnCanvasDropFailed(object? sender, string message)
@@ -210,7 +235,7 @@ public sealed partial class MainWindow : Window
         DispatcherQueue.TryEnqueue(canvas.FocusSurface);
     }
 
-    // Clicking a command or status bar button leaves keyboard focus where it was, normally on the canvas; the zoom slider still takes it for its arrow keys.
+    // Clicking a command, status bar or demo exit button leaves keyboard focus where it was, normally on the canvas; the zoom slider still takes it for its arrow keys.
     private void OnRootGettingFocus(UIElement sender, GettingFocusEventArgs args)
     {
         if (args.FocusState != FocusState.Pointer || args.NewFocusedElement is not ButtonBase target)
@@ -218,7 +243,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (IsWithin(target, CommandBarHost) || IsWithin(target, StatusBarHost))
+        if (IsWithin(target, CommandBarHost) || IsWithin(target, StatusBarHost) || IsWithin(target, DemoExitSurface))
         {
             args.TryCancel();
         }

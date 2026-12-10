@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace CGrapher.App.Shell;
 
-/// <summary>Icon-only command bar: app menu, undo/redo, clipboard commands and the properties pane toggle.</summary>
+/// <summary>Icon-only command bar: app menu, undo/redo, clipboard commands, demo mode and the properties pane toggle.</summary>
 public sealed partial class ShellCommandBar : UserControl
 {
     public ShellCommandBar(ShellViewModel viewModel)

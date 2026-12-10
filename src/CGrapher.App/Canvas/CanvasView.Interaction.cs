@@ -62,7 +62,7 @@ public sealed partial class CanvasView
             interaction?.GetOverlay(),
             colors,
             scene.SectionsByDepth,
-            editor.SelectedIds,
+            scene.SelectedIds,
             settings.ShowCanvasDots,
             sender.Dpi,
             settings.TextMetrics);

@@ -9,11 +9,14 @@ namespace CGrapher.App.Canvas;
 /// <summary>Document queries the canvas and minimap need every frame, cached until the content changes.</summary>
 internal sealed class CanvasSceneIndex(DiagramEditor editor)
 {
+    private static readonly IReadOnlySet<string> noSelection = new HashSet<string>(StringComparer.Ordinal);
+
     // Every child of a section shares its clip, so clips are cached per parent rather than per shape.
     private readonly Dictionary<string, CanvasSectionClip> clipsByParent = new(StringComparer.Ordinal);
     private IReadOnlyList<DiagramNode>? sectionsByDepth;
     private GeoRect? contentBounds;
     private bool boundsKnown;
+    private int selectionVisibilityChanges;
 
     public DiagramDocument Document => editor.Document;
 
@@ -23,8 +26,27 @@ internal sealed class CanvasSceneIndex(DiagramEditor editor)
     /// <summary>Node and wire bounds by area; its change notifications say which world areas to redraw.</summary>
     public SpatialIndex Spatial => editor.Spatial;
 
-    /// <summary>Advances whenever the selection changes.</summary>
-    public int SelectionRevision => editor.SelectionRevision;
+    /// <summary>Advances whenever the drawn selection changes, including when it is hidden or shown again.</summary>
+    public int SelectionRevision => editor.SelectionRevision + selectionVisibilityChanges;
+
+    /// <summary>Selection to draw: the editor's, or none while it is hidden.</summary>
+    public IReadOnlySet<string> SelectedIds => HidesSelection ? noSelection : editor.SelectedIds;
+
+    /// <summary>Hides the selection highlight without changing the selection, as the read-only canvas does.</summary>
+    public bool HidesSelection
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+            selectionVisibilityChanges++;
+        }
+    }
 
     /// <summary>Nodes being dragged; they are clipped only by the sections they carry along.</summary>
     public IReadOnlySet<string> MovingIds => editor.MovingIds;

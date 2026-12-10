@@ -184,11 +184,25 @@ public sealed class ShellSnapshotMode
         await PrepareDocumentAsync();
         await window.WaitForCanvasIdleAsync();
         await ApplyPaneOverrideAsync();
+        await EnterDemoAsync();
         await OpenLabelEditorAsync();
         await OpenPopupAsync();
         await WaitForFramesAsync(SettleFrameCount);
         var image = await ShellSnapshotRenderer.RenderAsync(root, request.Width, request.Height);
         await WritePngAsync(image);
+    }
+
+    // Lays out demo mode through its command; the canvas settles once it has grown into the space the chrome left.
+    private async Task EnterDemoAsync()
+    {
+        if (!request.Demo)
+        {
+            return;
+        }
+
+        window.ViewModel.DemoCommand.Execute(null);
+        await WaitForFramesAsync(SettleFrameCount);
+        await window.WaitForCanvasIdleAsync();
     }
 
     // Opens like the "Edit text" command but stays unfocused, because the inert window must never take focus.

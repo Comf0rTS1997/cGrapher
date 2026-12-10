@@ -119,6 +119,15 @@
                 Style="{StaticResource ShellCommandButtonStyle}">
                 <FontIcon Glyph="{StaticResource CgShellGlyphDelete}" />
             </Button>
+
+            <Rectangle Style="{StaticResource ShellCommandSeparatorStyle}" />
+
+            <Button
+                x:Uid="ShellDemoButton"
+                Command="{x:Bind ViewModel.DemoCommand}"
+                Style="{StaticResource ShellCommandButtonStyle}">
+                <FontIcon Glyph="{StaticResource CgShellGlyphDemo}" />
+            </Button>
         </StackPanel>
 
         <ToggleButton

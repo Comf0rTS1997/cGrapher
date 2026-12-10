@@ -94,6 +94,8 @@ public sealed partial class CanvasView : UserControl
     /// <summary>Gets the open label editor's bounds in canvas coordinates, or null while it is closed.</summary>
     public Rect? LabelEditorBounds => labelEditor.BoundsIn(this);
 
+    private bool IsMinimapShown => settings.MinimapVisible && !viewState.IsReadOnly;
+
     // Never in a non-interactive window, which XAML focus would activate, nor away from an open label editor, whose blur commits it.
     private void FocusSurface(FocusState state)
     {
@@ -135,13 +137,14 @@ public sealed partial class CanvasView : UserControl
         AttachTrace(interaction);
         editor.Changed += OnEditorChanged;
         settings.PropertyChanged += OnSettingsChanged;
+        viewState.PropertyChanged += OnViewStateChanged;
         resources.Images.ImageLoaded += OnImageLoaded;
         pendingEdits.CommitRequested += OnCommitRequested;
         highContrast.Changed += OnHighContrastChanged;
         renderer.Attach();
         Surface.Draw += OnSurfaceDraw;
         ApplyTheme();
-        Minimap.SetShown(settings.MinimapVisible, false);
+        ApplyReadOnly(false);
         SurfaceHost.SetCursor(interaction.Cursor);
         if (SurfaceHost.ActualWidth > 0 && SurfaceHost.ActualHeight > 0)
         {
@@ -170,6 +173,7 @@ public sealed partial class CanvasView : UserControl
         labelEditorFocusPending = false;
         editor.Changed -= OnEditorChanged;
         settings.PropertyChanged -= OnSettingsChanged;
+        viewState.PropertyChanged -= OnViewStateChanged;
         resources.Images.ImageLoaded -= OnImageLoaded;
         pendingEdits.CommitRequested -= OnCommitRequested;
         highContrast.Changed -= OnHighContrastChanged;
@@ -221,7 +225,7 @@ public sealed partial class CanvasView : UserControl
     {
         if (args.PropertyName == nameof(EditorSettings.MinimapVisible))
         {
-            Minimap.SetShown(settings.MinimapVisible, true);
+            Minimap.SetShown(IsMinimapShown, true);
         }
         else if (args.PropertyName == nameof(EditorSettings.ShowCanvasDots))
         {
@@ -234,6 +238,24 @@ public sealed partial class CanvasView : UserControl
             labelEditor.Refresh(colors);
             InvalidateScene();
         }
+    }
+
+    private void OnViewStateChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(CanvasViewState.IsReadOnly))
+        {
+            ApplyReadOnly(true);
+        }
+    }
+
+    // A read-only canvas shows only the diagram: no toolbox, minimap or selection, while the settings stay as they are.
+    private void ApplyReadOnly(bool animate)
+    {
+        var readOnly = viewState.IsReadOnly;
+        Toolbox.Visibility = readOnly ? Visibility.Collapsed : Visibility.Visible;
+        Minimap.SetShown(IsMinimapShown, animate);
+        scene.HidesSelection = readOnly;
+        InvalidateScene();
     }
 
     private void OnActualThemeChanged(FrameworkElement sender, object args)

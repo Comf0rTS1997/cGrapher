@@ -114,13 +114,18 @@ public sealed partial class CanvasInteraction : ICanvasGestureHost, IDisposable
 
     private bool HasViewport => camera.ViewportWidth > 0 && camera.ViewportHeight > 0;
 
-    /// <summary>Opens the label editor for a node, section or wire, as the "Edit text" and "Rename" commands do; an open editor is committed first.</summary>
+    /// <summary>Opens the label editor for a node, section or wire, as the "Edit text" and "Rename" commands do; an open editor is committed first; ignored while read-only.</summary>
     public void EditLabel(string objectId)
     {
         ArgumentException.ThrowIfNullOrEmpty(objectId);
         if (!editor.Document.ContainsObject(objectId))
         {
             throw new ArgumentException($"No node or wire with id '{objectId}' exists.", nameof(objectId));
+        }
+
+        if (IsReadOnly)
+        {
+            return;
         }
 
         ClosePicker();
@@ -160,6 +165,12 @@ public sealed partial class CanvasInteraction : ICanvasGestureHost, IDisposable
 
     private void OnViewStatePropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(CanvasViewState.IsReadOnly))
+        {
+            ApplyReadOnly();
+            return;
+        }
+
         if (args.PropertyName != nameof(CanvasViewState.ActiveTool))
         {
             return;
@@ -252,10 +263,10 @@ public sealed partial class CanvasInteraction : ICanvasGestureHost, IDisposable
         idleCursor = IdleCursor(selectHit);
     }
 
-    /// <summary>What a select-tool press would hit at the pointer, or null for other tools, a held Space or no pointer.</summary>
+    /// <summary>What a select-tool press would hit at the pointer, or null for other tools, a held Space, read-only or no pointer.</summary>
     private CanvasHit? SelectHitUnderPointer(DiagramNode? hoverNode)
     {
-        if (pointer is not { } screen || spaceHeld || Tool != EditorTool.Select)
+        if (pointer is not { } screen || spaceHeld || IsReadOnly || Tool != EditorTool.Select)
         {
             return null;
         }
@@ -265,7 +276,7 @@ public sealed partial class CanvasInteraction : ICanvasGestureHost, IDisposable
 
     private DiagramNode? HoverNodeUnderPointer()
     {
-        if (pointer is not { } screen || spaceHeld || Tool is not (EditorTool.Select or EditorTool.Wire))
+        if (pointer is not { } screen || spaceHeld || IsReadOnly || Tool is not (EditorTool.Select or EditorTool.Wire))
         {
             return null;
         }
@@ -275,7 +286,7 @@ public sealed partial class CanvasInteraction : ICanvasGestureHost, IDisposable
 
     private CanvasCursor IdleCursor(CanvasHit? selectHit)
     {
-        if (spaceHeld || Tool == EditorTool.Pan)
+        if (spaceHeld || IsReadOnly || Tool == EditorTool.Pan)
         {
             return CanvasCursor.Grab;
         }

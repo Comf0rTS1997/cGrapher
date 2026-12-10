@@ -33,6 +33,13 @@ public sealed class CanvasViewState : ObservableObject
         set => SetProperty(ref field, value, nameof(ActiveTool));
     } = EditorTool.Select;
 
+    /// <summary>View-only mode: the canvas still pans and zooms but never edits, selects or switches tools.</summary>
+    public bool IsReadOnly
+    {
+        get;
+        set => SetProperty(ref field, value, nameof(IsReadOnly));
+    }
+
     public void RequestZoomIn() => Raise(CanvasZoomRequestKind.In, NoValue);
 
     public void RequestZoomOut() => Raise(CanvasZoomRequestKind.Out, NoValue);

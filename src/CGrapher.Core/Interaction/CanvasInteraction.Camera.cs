@@ -12,6 +12,7 @@ public sealed partial class CanvasInteraction
     public void PointerWheelChanged(CanvasWheelInput input)
     {
         pointer = input.Position;
+        fitFollowsViewport = false;
         var scale = input.Mode == CanvasWheelDeltaMode.Line ? CameraMath.WheelLineHeight : 1;
         var (dx, dy) = (input.DeltaX * scale, input.DeltaY * scale);
         var shift = input.Modifiers.HasFlag(CanvasModifiers.Shift);
@@ -33,7 +34,7 @@ public sealed partial class CanvasInteraction
         Publish();
     }
 
-    /// <summary>Canvas size in DIPs; the first non-empty size fits the document instantly.</summary>
+    /// <summary>Canvas size in DIPs; the first non-empty size fits the document instantly, and a read-only fit fits again.</summary>
     public void ViewportResized(double width, double height)
     {
         camera.SetViewportSize(width, height);
@@ -42,6 +43,10 @@ public sealed partial class CanvasInteraction
             fitPending = false;
             animator.FitTo(editor.ContentBounds, InstantMs);
             animator.Step(InstantMs);
+        }
+        else if (fitFollowsViewport && HasViewport)
+        {
+            animator.FitTo(editor.ContentBounds, CameraMath.FitDurationMs);
         }
 
         CameraMoved();
@@ -88,6 +93,7 @@ public sealed partial class CanvasInteraction
 
     private void OnZoomRequested(object? sender, CanvasZoomRequestedEventArgs args)
     {
+        fitFollowsViewport = IsReadOnly && args.Kind == CanvasZoomRequestKind.Fit;
         switch (args.Kind)
         {
             case CanvasZoomRequestKind.In:
@@ -134,6 +140,8 @@ public sealed partial class CanvasInteraction
         gesture = null;
         nudgeIdleMs = null;
         editingObjectId = null;
+        cameraBeforeReadOnly = null;
+        fitFollowsViewport = false;
         doubleClicks.Reset();
         ClosePicker();
         RefreshHover();

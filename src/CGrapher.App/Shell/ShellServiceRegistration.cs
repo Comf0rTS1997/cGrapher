@@ -34,6 +34,7 @@ public static class ShellServiceRegistration
         services.AddSingleton<ShellDialogService>();
         services.AddSingleton<ShellFilePicker>();
         services.AddSingleton<ShellDocumentService>();
+        services.AddSingleton<ShellDemoMode>();
         services.AddSingleton<ShellViewModel>();
         services.AddSingleton<ShellStatusBarViewModel>();
         services.AddSingleton<ShellKeyboardShortcuts>();

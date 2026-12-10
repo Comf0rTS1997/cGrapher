@@ -21,6 +21,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private readonly ShellDocumentService documents;
     private readonly ExportActivity exportActivity;
     private readonly PendingEditCoordinator pendingEdits;
+    private readonly ShellDemoMode demoMode;
     private readonly AppStrings strings;
     private readonly RelayCommand[] editCommands;
 
@@ -32,6 +33,7 @@ public sealed partial class ShellViewModel : ObservableObject
         ExportDialogService exportDialogs,
         ExportActivity exportActivity,
         PendingEditCoordinator pendingEdits,
+        ShellDemoMode demoMode,
         AppStrings strings)
     {
         this.editor = editor;
@@ -39,6 +41,7 @@ public sealed partial class ShellViewModel : ObservableObject
         this.documents = documents;
         this.exportActivity = exportActivity;
         this.pendingEdits = pendingEdits;
+        this.demoMode = demoMode;
         this.strings = strings;
         NewCommand = new AsyncRelayCommand(documents.NewAsync);
         OpenCommand = new AsyncRelayCommand(documents.OpenAsync);
@@ -48,6 +51,8 @@ public sealed partial class ShellViewModel : ObservableObject
         SettingsCommand = new AsyncRelayCommand(dialogs.ShowSettingsAsync);
         AboutCommand = new AsyncRelayCommand(dialogs.ShowAboutAsync);
         ExitCommand = new AsyncRelayCommand(ExitAsync);
+        DemoCommand = demoMode.EnterCommand;
+        ExitDemoCommand = demoMode.ExitCommand;
         UndoCommand = EditCommand(editor.Undo, () => editor.CanUndo);
         RedoCommand = EditCommand(editor.Redo, () => editor.CanRedo);
         CutCommand = EditCommand(editor.Cut, () => editor.CanCopy);
@@ -59,6 +64,7 @@ public sealed partial class ShellViewModel : ObservableObject
         editor.Changed += OnEditorChanged;
         documents.FilePathChanged += OnFilePathChanged;
         settings.PropertyChanged += OnSettingsChanged;
+        demoMode.PropertyChanged += OnDemoModeChanged;
     }
 
     /// <summary>Raised once closing has been confirmed; the window then closes for real.</summary>
@@ -75,6 +81,9 @@ public sealed partial class ShellViewModel : ObservableObject
         get => settings.PropertiesPaneVisible;
         set => settings.PropertiesPaneVisible = value;
     }
+
+    /// <summary>Gets whether demo mode shows the diagram full screen and read-only.</summary>
+    public bool IsDemoActive => demoMode.IsActive;
 
     public AsyncRelayCommand NewCommand { get; }
 
@@ -107,14 +116,19 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public RelayCommand DeleteCommand { get; }
 
-    // Command bar clicks leave focus in a label box, so its typing is committed before the command acts on the document.
+    /// <summary>Gets the command that shows the diagram full screen and read-only.</summary>
+    public RelayCommand DemoCommand { get; }
+
+    public RelayCommand ExitDemoCommand { get; }
+
+    // Command bar clicks leave focus in a label box, so its typing is committed before the command acts on the document; demo mode never edits.
     private RelayCommand EditCommand(Action execute, Func<bool> canExecute) => new(
         () =>
         {
             pendingEdits.CommitAll();
             execute();
         },
-        canExecute);
+        () => !demoMode.IsActive && canExecute());
 
     // Closing abandons an export still being written and waits until its temporary file is gone; the export dialog then also lets the save prompt replace it.
     private async Task ExitAsync()
@@ -138,10 +152,7 @@ public sealed partial class ShellViewModel : ObservableObject
             return;
         }
 
-        foreach (var command in editCommands)
-        {
-            command.NotifyCanExecuteChanged();
-        }
+        NotifyEditCommandsChanged();
     }
 
     private void OnFilePathChanged(object? sender, EventArgs args)
@@ -154,6 +165,25 @@ public sealed partial class ShellViewModel : ObservableObject
         if (args.PropertyName == nameof(EditorSettings.PropertiesPaneVisible))
         {
             OnPropertyChanged(nameof(IsPaneVisible));
+        }
+    }
+
+    private void OnDemoModeChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName != nameof(ShellDemoMode.IsActive))
+        {
+            return;
+        }
+
+        OnPropertyChanged(nameof(IsDemoActive));
+        NotifyEditCommandsChanged();
+    }
+
+    private void NotifyEditCommandsChanged()
+    {
+        foreach (var command in editCommands)
+        {
+            command.NotifyCanExecuteChanged();
         }
     }
 

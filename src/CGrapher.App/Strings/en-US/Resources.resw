@@ -1059,6 +1059,21 @@
   <data name="ShellDeleteButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="ShellDemoButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>F5</value>
+  </data>
+  <data name="ShellDemoButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Demo mode</value>
+  </data>
+  <data name="ShellDemoExitButton.[using:CGrapher.App.Shell]ShellToolTip.Shortcut" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="ShellDemoExitButton.[using:CGrapher.App.Shell]ShellToolTip.Text" xml:space="preserve">
+    <value>Exit demo</value>
+  </data>
+  <data name="ShellDemoExitText.Text" xml:space="preserve">
+    <value>Exit demo</value>
+  </data>
   <data name="ShellDialogBack" xml:space="preserve">
     <value>Back</value>
   </data>

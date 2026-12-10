@@ -56,7 +56,10 @@
             Grid.Row="1"
             Padding="{StaticResource CgCommandBarPadding}" />
 
-        <Grid Grid.Row="2" Padding="{StaticResource CgShellContentPadding}">
+        <Grid
+            x:Name="ContentGrid"
+            Grid.Row="2"
+            Padding="{StaticResource CgShellContentPadding}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -93,5 +96,30 @@
             x:Name="StatusBarHost"
             Grid.Row="3"
             Padding="{StaticResource CgStatusBarPadding}" />
+
+        <!--  Demo mode leaves only the canvas; this button floats over its top-right corner and fades out while the pointer rests.  -->
+        <Border
+            x:Name="DemoExitSurface"
+            Grid.RowSpan="4"
+            Margin="{StaticResource CgCanvasOverlayMargin}"
+            Padding="{StaticResource CgDemoExitSurfacePadding}"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource SurfaceStrokeColorFlyoutBrush}"
+            BorderThickness="{StaticResource CgCardBorderThickness}"
+            CornerRadius="{StaticResource OverlayCornerRadius}"
+            Visibility="Collapsed">
+            <Button
+                x:Name="DemoExitButton"
+                x:Uid="ShellDemoExitButton"
+                Command="{x:Bind ViewModel.ExitDemoCommand}"
+                Style="{StaticResource ShellDemoExitButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource CgDemoExitButtonSpacing}">
+                    <FontIcon Glyph="{StaticResource CgShellGlyphExitDemo}" Style="{StaticResource ShellCommandIconStyle}" />
+                    <TextBlock x:Uid="ShellDemoExitText" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Border>
     </Grid>
 </Window>

@@ -22,6 +22,7 @@ public sealed partial class CanvasInteraction
         }
 
         animator.Stop();
+        fitFollowsViewport = false;
         var world = camera.ScreenToWorld(input.Position);
         if (!doubleClick.IsDoubleClick || !TryDoubleClick(world, input.Position))
         {
@@ -92,12 +93,12 @@ public sealed partial class CanvasInteraction
         Publish();
     }
 
-    /// <summary>Right click or menu key: selects the hit item (or clears the selection) and asks for the context menu.</summary>
+    /// <summary>Right click or menu key: selects the hit item (or clears the selection) and asks for the context menu; nothing while read-only.</summary>
     public void ContextRequested(GeoPoint screenPoint)
     {
         RequestLabelEditCommit();
         ClosePicker();
-        if (LiveGesture() is not null)
+        if (IsReadOnly || LiveGesture() is not null)
         {
             Publish();
             return;
@@ -136,9 +137,10 @@ public sealed partial class CanvasInteraction
             : (CanvasContextTarget.Canvas, null);
     }
 
+    // Read-only pans with every button that can drag, whatever the tool.
     private CanvasGesture? StartGesture(CanvasPointerButton button, CanvasPointerInput input, GeoPoint world)
     {
-        if (button == CanvasPointerButton.Middle || spaceHeld || Tool == EditorTool.Pan)
+        if (button == CanvasPointerButton.Middle || spaceHeld || IsReadOnly || Tool == EditorTool.Pan)
         {
             return new CanvasGesturePan(gestures, input);
         }
@@ -210,9 +212,9 @@ public sealed partial class CanvasInteraction
         return new CanvasGestureSectionPress(gestures, sectionId, world, toggle);
     }
 
-    // A draw tool's first click already placed a shape, and a held Space pans, so neither starts a double click.
+    // A draw tool's first click already placed a shape, and a held Space or read-only pans, so none starts a double click.
     private bool CanDoubleClick(CanvasPointerButton button) =>
-        button == CanvasPointerButton.Left && !spaceHeld && EditorTools.Get(Tool).NodeKind is null;
+        button == CanvasPointerButton.Left && !spaceHeld && !IsReadOnly && EditorTools.Get(Tool).NodeKind is null;
 
     /// <summary>Edits the label of the shape, section title or wire under the pointer, or with the select tool adds a text node elsewhere.</summary>
     private bool TryDoubleClick(GeoPoint world, GeoPoint screen)

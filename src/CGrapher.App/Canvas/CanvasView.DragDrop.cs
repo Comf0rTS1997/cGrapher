@@ -17,11 +17,11 @@ public sealed partial class CanvasView
     /// <summary>Raised with a message for the user when a dropped file could not be read or added; the shell shows it in the notification bar.</summary>
     public event EventHandler<string>? DropFailed;
 
-    // The file list is only readable asynchronously, so it is checked once when the drag enters.
+    // The file list is only readable asynchronously, so it is checked once when the drag enters; a read-only canvas accepts no drop.
     private async void OnSurfaceDragEnter(object sender, DragEventArgs args)
     {
         dragHasImage = false;
-        if (!args.DataView.Contains(StandardDataFormats.StorageItems))
+        if (viewState.IsReadOnly || !args.DataView.Contains(StandardDataFormats.StorageItems))
         {
             return;
         }
@@ -61,7 +61,7 @@ public sealed partial class CanvasView
     // The view only reads the dropped file; CanvasImageDrop decides whether it replaces a shape's image or adds a node.
     private async void OnSurfaceDrop(object sender, DragEventArgs args)
     {
-        if (!dragHasImage || !args.DataView.Contains(StandardDataFormats.StorageItems))
+        if (!dragHasImage || viewState.IsReadOnly || !args.DataView.Contains(StandardDataFormats.StorageItems))
         {
             return;
         }

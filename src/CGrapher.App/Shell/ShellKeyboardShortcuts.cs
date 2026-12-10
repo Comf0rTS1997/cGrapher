@@ -9,7 +9,7 @@ using Windows.System;
 
 namespace CGrapher.App.Shell;
 
-/// <summary>Window-level shortcuts for the file, app and edit commands; every other key belongs to the canvas.</summary>
+/// <summary>Window-level shortcuts for the file, app, edit and demo commands; every other key belongs to the canvas.</summary>
 public sealed partial class ShellKeyboardShortcuts
 {
     // VK_OEM_COMMA has no named VirtualKey member.
@@ -32,6 +32,9 @@ public sealed partial class ShellKeyboardShortcuts
 
         /// <summary>Acts on the diagram selection, so it stays out of the way of text editing.</summary>
         Editing,
+
+        /// <summary>Works only in demo mode, wherever focus is; demo mode turns every other shortcut off.</summary>
+        Demo,
     }
 
     /// <summary>Adds the shortcuts to the window content root.</summary>
@@ -68,8 +71,14 @@ public sealed partial class ShellKeyboardShortcuts
     }
 
     // Root accelerators also fire for keys a text box left unhandled (Ctrl+D) and for focus in popups, so check focus.
-    private static bool IsAvailable(DependencyObject? focused, XamlRoot xamlRoot, ShortcutScope scope)
+    private bool IsAvailable(DependencyObject? focused, XamlRoot xamlRoot, ShortcutScope scope)
     {
+        // Demo mode turns off every shortcut but its exit key, which outside demo mode leaves Escape to the canvas.
+        if ((scope == ShortcutScope.Demo) != viewModel.IsDemoActive)
+        {
+            return false;
+        }
+
         if (focused is null)
         {
             return true;
@@ -81,7 +90,7 @@ public sealed partial class ShellKeyboardShortcuts
             return false;
         }
 
-        return scope == ShortcutScope.Application || !IsTextInput(focused);
+        return scope != ShortcutScope.Editing || !IsTextInput(focused);
     }
 
     // Dialogs, menus and flyouts all show their content in a popup.
@@ -129,6 +138,8 @@ public sealed partial class ShellKeyboardShortcuts
             new(VirtualKey.S, ctrlShift, viewModel.SaveAsCommand, ShortcutScope.Application),
             new(VirtualKey.E, ctrl, viewModel.ExportCommand, ShortcutScope.Application),
             new(CommaKey, ctrl, viewModel.SettingsCommand, ShortcutScope.Application),
+            new(VirtualKey.F5, VirtualKeyModifiers.None, viewModel.DemoCommand, ShortcutScope.Application),
+            new(VirtualKey.Escape, VirtualKeyModifiers.None, viewModel.ExitDemoCommand, ShortcutScope.Demo),
             new(VirtualKey.Z, ctrl, viewModel.UndoCommand, ShortcutScope.Editing),
             new(VirtualKey.Y, ctrl, viewModel.RedoCommand, ShortcutScope.Editing),
             new(VirtualKey.Z, ctrlShift, viewModel.RedoCommand, ShortcutScope.Editing),

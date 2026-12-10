@@ -32,6 +32,7 @@
     <Compile Include="..\..\src\CGrapher.App\Common\AppNotificationSeverity.cs" Link="Linked\AppNotificationSeverity.cs" />
     <Compile Include="..\..\src\CGrapher.App\Common\CrashLog.cs" Link="Linked\CrashLog.cs" />
     <Compile Include="..\..\src\CGrapher.App\Common\CrashLogFile.cs" Link="Linked\CrashLogFile.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Common\PendingEditCoordinator.cs" Link="Linked\PendingEditCoordinator.cs" />
     <Compile Include="..\..\src\CGrapher.App\Export\ExportActivity.cs" Link="Linked\ExportActivity.cs" />
     <Compile Include="..\..\src\CGrapher.App\Export\ExportBezierCurves.cs" Link="Linked\ExportBezierCurves.cs" />
     <Compile Include="..\..\src\CGrapher.App\Export\ExportFileNames.cs" Link="Linked\ExportFileNames.cs" />
@@ -39,6 +40,7 @@
     <Compile Include="..\..\src\CGrapher.App\Export\ExportTempFile.cs" Link="Linked\ExportTempFile.cs" />
     <Compile Include="..\..\src\CGrapher.App\Properties\PropertiesFontText.cs" Link="Linked\PropertiesFontText.cs" />
     <Compile Include="..\..\src\CGrapher.App\Properties\PropertiesFontViewModel.cs" Link="Linked\PropertiesFontViewModel.cs" />
+    <Compile Include="..\..\src\CGrapher.App\Shell\ShellDemoMode.cs" Link="Linked\ShellDemoMode.cs" />
     <Compile Include="..\..\src\CGrapher.App\Shell\ShellFileDialogCloudFolders.cs" Link="Linked\ShellFileDialogCloudFolders.cs" />
     <Compile Include="..\..\src\CGrapher.App\Shell\ShellFileDialogFilter.cs" Link="Linked\ShellFileDialogFilter.cs" />
     <Compile Include="..\..\src\CGrapher.App\Shell\ShellSettingsDto.cs" Link="Linked\ShellSettingsDto.cs" />

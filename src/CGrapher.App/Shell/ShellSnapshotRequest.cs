@@ -9,7 +9,7 @@ public sealed class ShellSnapshotRequest
 {
     public const string Usage = "Usage: CGrapher.App.exe --snapshot <png path> [--theme light|dark] [--size <W>x<H>]"
         + " [--settings <json path>] [--open <file.cgraph>] [--select <id,id,...>] [--edit <id>] [--pane hidden|visible]"
-        + " [--dialog settings|about|license|notices|save|export] [--export-format <format>] [--menu app] [--log-dir <folder>]"
+        + " [--dialog settings|about|license|notices|save|export] [--export-format <format>] [--menu app] [--demo] [--log-dir <folder>]"
         + " | CGrapher.App.exe --export png|jpg|bmp|tif|gif|svg|pdf <output path> [--export-options <json path>]"
         + " [--theme light|dark] [--settings <json path>] [--open <file.cgraph>] [--select <id,id,...>] [--log-dir <folder>]";
 
@@ -31,23 +31,25 @@ public sealed class ShellSnapshotRequest
     private const string PaneSwitch = "--pane";
     private const string DialogSwitch = "--dialog";
     private const string MenuSwitch = "--menu";
+    private const string DemoSwitch = "--demo";
     private const string LogFolderSwitch = "--log-dir";
     private const char SizeSeparator = 'x';
     private const char IdSeparator = ',';
     private const int SizePartCount = 2;
 
-    // Every option is a switch followed by one value, except --export, which takes the format and the output path.
+    // Every option is a switch followed by one value, except --export, which takes the format and the output path, and --demo, which takes none.
     private const int ValuesPerOption = 1;
     private const int ExportValueCount = 2;
+    private const int FlagValueCount = 0;
 
     private static readonly string[] knownSwitches =
     [
         SnapshotSwitch, ExportSwitch, ExportOptionsSwitch, ExportFormatSwitch, ThemeSwitch, SizeSwitch,
-        SettingsSwitch, OpenSwitch, SelectSwitch, EditSwitch, PaneSwitch, DialogSwitch, MenuSwitch, LogFolderSwitch,
+        SettingsSwitch, OpenSwitch, SelectSwitch, EditSwitch, PaneSwitch, DialogSwitch, MenuSwitch, DemoSwitch, LogFolderSwitch,
     ];
 
     // Switches that only make sense when capturing the window.
-    private static readonly string[] captureSwitches = [SizeSwitch, EditSwitch, PaneSwitch, DialogSwitch, MenuSwitch, ExportFormatSwitch];
+    private static readonly string[] captureSwitches = [SizeSwitch, EditSwitch, PaneSwitch, DialogSwitch, MenuSwitch, DemoSwitch, ExportFormatSwitch];
 
     private static readonly Dictionary<string, ApplicationTheme> themes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -122,6 +124,9 @@ public sealed class ShellSnapshotRequest
     /// <summary>Gets the dialog or menu to open before capturing.</summary>
     public ShellSnapshotPopup Popup { get; private init; } = ShellSnapshotPopup.None;
 
+    /// <summary>Gets whether to capture the demo mode layout, which in a snapshot keeps the window size instead of going full screen.</summary>
+    public bool Demo { get; private init; }
+
     /// <summary>Gets the folder for the crash log, --log-dir, or null to log to standard error only.</summary>
     public string? LogFolder { get; private init; }
 
@@ -160,7 +165,7 @@ public sealed class ShellSnapshotRequest
                 throw new FormatException($"Unknown argument '{args[index]}'.");
             }
 
-            var count = name == ExportSwitch ? ExportValueCount : ValuesPerOption;
+            var count = ValueCountOf(name);
             if (index + count >= args.Count)
             {
                 throw new FormatException($"Missing value after '{name}'.");
@@ -176,6 +181,13 @@ public sealed class ShellSnapshotRequest
 
         return options;
     }
+
+    private static int ValueCountOf(string name) => name switch
+    {
+        ExportSwitch => ExportValueCount,
+        DemoSwitch => FlagValueCount,
+        _ => ValuesPerOption,
+    };
 
     private static ShellSnapshotRequest ParseSnapshot(Dictionary<string, string[]> options)
     {
@@ -205,6 +217,7 @@ public sealed class ShellSnapshotRequest
             EditId = Value(options, EditSwitch) is { } edit ? ParseId(edit) : null,
             PaneVisible = Value(options, PaneSwitch) is { } pane ? Lookup(paneStates, pane, "pane state") : null,
             Popup = popup,
+            Demo = options.ContainsKey(DemoSwitch),
             LogFolder = ParseLogFolder(options),
         };
     }
